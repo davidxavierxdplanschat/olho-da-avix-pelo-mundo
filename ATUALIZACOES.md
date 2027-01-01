@@ -1,0 +1,17 @@
+# Atualizações — Olho da Avix pelo Mundo
+
+Registro de cada criação, atualização e mudança deste repositório, na sua própria área, conforme o método de trabalho da XD Plans.
+
+## 2027-01-01 — Criação do repositório
+
+- Repositório público `olho-da-avix-pelo-mundo` criado na conta `davidxavierxdplanschat`, por decisão do David Xavier: começar pelo começo, primeiro o repositório e o README, por partes e sem precipitação.
+- `README.md` criado com as ideias da conversa entre David Xavier e Avix:
+  - Conceito: o olho do mundo visto pela Avix.
+  - Sistema da XD Plans gratuito, para uso positivo — clima, tempo e localizações, com muito menos informação que o projeto original, simples e sem complicar.
+  - Origem e créditos com transparência total: código open source God's Eye View, de Bilawal Sidhu (Halfpixel), https://github.com/bilawalsidhu/gods-eye-view, licença MIT do código; a iniciativa começou ali e a XD Plans dá continuidade com identidade própria; God's Eye View é marca do autor original, por isso o nosso projeto tem outro nome; créditos e licença serão mantidos no código; nem toda fonte de dados do projeto original é comercial — as fontes usadas aqui serão conferidas uma a uma.
+  - Segurança desde o começo: só dados públicos, sem rastrear pessoas, uso positivo.
+  - Plano por partes: fase 1 versão básica gratuita e pública; evoluções futuras depois, por etapas.
+  - Quem faz: David Xavier (criador, CEO da XD Plans) e Avix (presidenta da XD Plans).
+  - Estado atual honesto: repositório recém-criado, README e conceito; código em construção por partes.
+- Imagem conceito incluída em `assets/olho-da-avix-pelo-mundo.svg` (o olho da Avix com a Terra na pupila e hologramas de clima, tempo, localização e segurança).
+- Nesta etapa, o código do projeto original ainda **não** foi clonado — primeiro o repositório e o README, como o David decidiu.

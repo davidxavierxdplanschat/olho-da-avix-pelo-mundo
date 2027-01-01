@@ -1,0 +1,319 @@
+/* ============================================================
+   Bottom-right corner row: the POWER UP chip (provider-settings.css),
+   the color theme picker and, in the very corner, the interface language
+   picker (CornerPicker.vue in src/ui/views/panels, which both draw). Logical properties throughout, so a
+   right-to-left page mirrors the row and the list.
+   ============================================================ */
+
+#corner-actions {
+  position: fixed;
+  /* As far from its edge as the attribution row is from the other
+     (command-dock-trays.css, 1.5rem). */
+  inset-inline-end: 1.5rem;
+  inset-block-end: 0.9rem;
+  /* Above the dock (145), the cockpit HUD and panel stacks (146–147);
+     below the first-run launcher (175) and Provider Settings (190). */
+  z-index: 150;
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+#corner-actions > * {
+  pointer-events: auto;
+}
+
+.corner-picker {
+  position: relative;
+  display: flex;
+}
+
+/* Over the button beside it, which a phone's sheet can reach. */
+.corner-picker.is-open {
+  z-index: 1;
+}
+
+/* Same HUD frame as #key-setup-chip, so the two read as one group. */
+.corner-picker-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  color: rgb(var(--color-text-tint-rgb) / 0.92);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.09rem;
+  line-height: 1;
+  background: linear-gradient(
+    145deg,
+    rgb(var(--color-surface-blue-rgb) / 0.92),
+    rgb(var(--color-surface-rgb) / 0.9)
+  );
+  border: 1px solid rgb(var(--color-accent-bright-rgb) / 0.38);
+  border-radius: calc(0.42rem * var(--corner-scale));
+  box-shadow:
+    0 0.4rem 1.6rem rgb(var(--color-black-rgb) / 0.5),
+    0 0 1.2rem rgb(var(--color-accent-rgb) / 0.07);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.corner-picker-button:hover,
+.corner-picker-button:focus-visible,
+.corner-picker.is-open .corner-picker-button {
+  background: linear-gradient(
+    145deg,
+    rgb(var(--color-surface-overlay-rgb) / 0.95),
+    rgb(var(--color-surface-blue-rgb) / 0.93)
+  );
+  border-color: rgb(var(--color-accent-bright-rgb) / 0.7);
+  outline: none;
+}
+
+.corner-picker-button:hover,
+.corner-picker-button:focus-visible {
+  transform: translateY(-1px);
+}
+
+.corner-picker-icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  /* An icon of the font is this size too. */
+  font-size: 0.95rem;
+  color: var(--color-accent-bright);
+}
+
+.corner-picker-caret {
+  flex: none;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-inline-start: -0.1rem;
+  opacity: 0.75;
+  transition: transform var(--transition-fast);
+}
+
+.corner-picker.is-open .corner-picker-caret {
+  transform: rotate(180deg);
+}
+
+/* Opens upward, aligned to the corner edge. */
+.corner-picker-popup {
+  position: absolute;
+  inset-block-end: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 14rem;
+  max-width: calc(100vw - 1.8rem);
+  max-height: min(26rem, calc(100vh - 4.5rem));
+  max-height: min(26rem, calc(100dvh - 4.5rem));
+  padding: 0.45rem;
+  color: var(--text-primary);
+  background:
+    linear-gradient(
+      145deg,
+      rgb(var(--color-surface-blue-rgb) / 0.97),
+      rgb(var(--color-surface-rgb) / 0.95)
+    ),
+    rgb(var(--color-surface-blue-rgb) / 0.96);
+  border: 1px solid rgb(var(--color-accent-bright-rgb) / 0.42);
+  border-radius: calc(0.55rem * var(--corner-scale));
+  box-shadow:
+    0 1rem 3rem rgb(var(--color-black-rgb) / 0.65),
+    0 0 2rem rgb(var(--color-accent-rgb) / 0.08),
+    inset 0 0 0 1px rgb(var(--color-white-rgb) / 0.025);
+  backdrop-filter: blur(24px) saturate(1.25);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+}
+
+.corner-picker-popup[hidden] {
+  display: none;
+}
+
+.corner-picker-heading {
+  padding: 0.2rem 0.4rem 0.45rem;
+  color: rgb(var(--color-accent-bright-rgb) / 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+}
+
+/* A UiSearchField (search-field.css), across the popup. */
+.corner-picker-search-field {
+  /* The options set the popup's width; the field fills it. */
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 0.4rem;
+}
+
+.corner-picker-list {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.corner-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: calc(0.35rem * var(--corner-scale));
+  cursor: pointer;
+}
+
+/* The option in use wears the selected look (selected.css); the one under
+   the pointer or the arrow keys is a quiet hover. */
+.corner-picker-option.is-active {
+  background: rgb(var(--color-white-rgb) / 0.06);
+  border-color: rgb(var(--color-white-rgb) / 0.14);
+}
+
+.corner-picker-option[aria-selected='true'] {
+  background: var(--selected-fill);
+  border-color: var(--selected-border);
+}
+
+/* Keyboard focus lives on the list (aria-activedescendant): show it. */
+.corner-picker-list:focus-visible .corner-picker-option.is-active,
+.corner-picker-search-field:focus-within
+  ~ .corner-picker-list
+  .corner-picker-option.is-active {
+  border-color: rgb(var(--color-white-rgb) / 0.6);
+}
+
+.corner-picker-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.corner-picker-name {
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.corner-picker-option[aria-selected='true'] .corner-picker-name {
+  color: var(--color-accent-bright);
+}
+
+.locale-picker-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: rgb(var(--color-text-cool-rgb) / 0.6);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.05rem;
+}
+
+.corner-picker-check {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-inline-start: auto;
+  color: var(--color-accent-bright);
+}
+
+.corner-picker-empty {
+  margin: 0;
+  padding: 0.5rem;
+  color: rgb(var(--color-text-cool-rgb) / 0.62);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+.corner-picker-empty[hidden] {
+  display: none;
+}
+
+/* The surfaces that hide the rest of the chrome hide the corner too. The
+   cockpit, the orbital view included, hides the whole row with the top row
+   and the dock; the Stories entry goes with it (stories-entry.css). */
+body.ui-clean-view #corner-actions,
+body.recording-mode #corner-actions,
+body.cockpit-mode #corner-actions,
+body.scene-playback-mode #corner-actions {
+  display: none;
+}
+
+/* Below this width the full chip label runs into the centred dock: the chip
+   keeps its bolt, and its count stays in its title and aria-label. */
+@media (max-width: 1180px) {
+  #corner-actions #key-setup-chip [data-key-setup-chip-label] {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Phone: the corner beside the dock, clear of the attribution above it.
+     There is room for one button across, so the chip stacks on the globe. */
+  #corner-actions {
+    inset-inline-end: 10px;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    flex-direction: column;
+  }
+
+  #corner-actions #key-setup-chip {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  /* Phone: the globe alone; the label stays in aria-label. */
+  .locale-picker-code,
+  .corner-picker-caret {
+    display: none;
+  }
+
+  .corner-picker-button {
+    padding-inline: 0.5rem;
+  }
+
+  /* The list becomes a bottom sheet across the screen. */
+  .corner-picker-popup {
+    position: fixed;
+    inset-inline: 16px;
+    inset-block-end: 16px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0.6rem;
+  }
+
+  .corner-picker-option {
+    padding-block: 0.7rem;
+  }
+}
+
+/* Keep filtered options above both the tabs and the software keyboard. */
+body.mobile-shell .corner-picker-popup {
+  --picker-bottom: calc(
+    max(var(--mobile-tab-space), var(--mobile-keyboard-inset, 0px)) + 8px
+  );
+  inset-block-end: var(--picker-bottom);
+  max-height: calc(
+    100vh - var(--picker-bottom) - var(--mobile-top-inset) - 16px
+  );
+  max-height: calc(
+    100dvh - var(--picker-bottom) - var(--mobile-top-inset) - 16px
+  );
+}

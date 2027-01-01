@@ -1,0 +1,334 @@
+/* Stories, closed: the Stories button, its first-visit popup and the
+   back-to-story toast, which every GEV page shows. The rest of Stories'
+   styles (stories.css) load with Stories itself. */
+/* Ported from the GEV Stories prototype (gev-stories-real-globe.html), scoped to #gev-stories. */
+#gev-stories {
+  --bg-dark: var(--color-background);
+  --glass-bg: rgb(var(--color-surface-rgb) / 0.72);
+  --glass-strong: rgb(var(--color-surface-rgb) / 0.9);
+  --glass-border: rgb(var(--color-white-rgb) / 0.08);
+  --glass-border-hover: rgb(var(--color-white-rgb) / 0.15);
+  --accent: var(--color-accent);
+  --accent-dim: rgb(var(--color-accent-rgb) / 0.15);
+  --accent-glow: rgb(var(--color-accent-rgb) / 0.4);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: rgb(var(--color-text-primary-rgb) / 0.64);
+  --text-dim: rgb(var(--color-text-primary-rgb) / 0.42);
+  --menu-bg: var(--color-surface-raised);
+  --warn: var(--color-warning);
+  --cable: var(--color-info);
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --review-h: 46px;
+  color-scheme: dark;
+}
+#gev-stories {
+  background: var(--color-surface-recessed);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+#gev-stories .glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+#gev-stories .tbtn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--btn-radius);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+#gev-stories .tbtn:hover {
+  border-color: var(--glass-border-hover);
+}
+#gev-stories .tbtn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* A view's main action here (Browse stories, Play story) is the kit's
+   primary button, which fills it with the accent
+   (action-button.css); this class only shapes it. */
+#gev-stories .h-pop {
+  position: absolute;
+  z-index: 9;
+  top: 84px;
+  right: 74px;
+  width: 300px;
+  padding: 16px;
+  border-radius: var(--panel-radius);
+  box-shadow: 0 20px 50px rgb(var(--color-black-rgb) / 0.55);
+  animation: gsx-popIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#gev-stories .h-pop::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 60px;
+  width: 12px;
+  height: 12px;
+  background: var(--glass-strong);
+  border-left: 1px solid var(--glass-border);
+  border-top: 1px solid var(--glass-border);
+  transform: rotate(45deg);
+}
+#gev-stories .h-pop {
+  background: var(--glass-strong);
+}
+#gev-stories .h-pop .k {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+#gev-stories .h-pop h2 {
+  font-size: 17px;
+  margin: 4px 0 6px;
+}
+#gev-stories .h-pop p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+#gev-stories .h-pop .row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#gev-stories .h-toast {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: calc(14px * var(--corner-scale));
+  background: rgb(var(--color-surface-rgb) / 0.92);
+  border: 1px solid rgb(var(--color-accent-rgb) / 0.35);
+  box-shadow: 0 16px 40px rgb(var(--color-black-rgb) / 0.5);
+  animation: gsx-popIn 0.25s ease;
+  max-width: calc(100% - 28px);
+}
+#gev-stories .h-toast[hidden] {
+  display: none;
+}
+#gev-stories .h-toast b {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+#gev-stories .h-toast span {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#gev-stories .h-toast .tbtn {
+  height: 32px;
+  flex: none;
+}
+
+/* The root only hosts fixed layers; it takes no room of its own. */
+#gev-stories {
+  position: static;
+  height: 0 !important;
+  overflow: visible !important;
+  background: none !important;
+}
+
+/* GEV: the Stories entry sits in GEV's top-right row. */
+#gev-stories .gs-entry {
+  position: fixed;
+  z-index: 1200;
+  height: 36px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#gev-stories .gs-entry svg {
+  width: 17px;
+  height: 17px;
+}
+/* `.loading-screen-shown` is a page-root class (src/ui/rail/rootClass.js). */
+body:is(.loading-screen-shown *, #loading-screen:not(.hidden))
+  #gev-stories
+  .gs-entry,
+body:is(.loading-screen-shown *, #loading-screen:not(.hidden))
+  #gev-stories
+  .gs-pop,
+body.recording-mode #gev-stories .gs-entry,
+body.recording-mode #gev-stories .gs-pop,
+body.ui-clean-view #gev-stories .gs-entry,
+body.ui-clean-view #gev-stories .gs-pop,
+body.cockpit-mode #gev-stories .gs-entry,
+body.cockpit-mode #gev-stories .gs-pop {
+  display: none;
+}
+/* The first-visit card sits beside the Stories button, to its left (and left
+   of the HUD clock under the corner: popPlacement), its pointer on the
+   button's side. */
+#gev-stories .gs-pop {
+  position: fixed;
+  z-index: 1201;
+  inset-inline-start: auto;
+  max-width: calc(100vw - 24px);
+}
+#gev-stories .gs-pop-blocked {
+  visibility: hidden;
+  pointer-events: none;
+}
+#gev-stories .gs-pop::before {
+  top: 12px;
+  right: -7px;
+  transform: rotate(135deg);
+}
+:root[dir='rtl'] #gev-stories .gs-pop::before {
+  right: auto;
+  left: -7px;
+  transform: rotate(-45deg);
+}
+#gev-stories .gs-pop .row {
+  flex-wrap: wrap;
+}
+#gev-stories .gs-pop .tbtn {
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#gev-stories .gs-pop :focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+#gev-stories .gs-opened-toast {
+  position: fixed;
+  z-index: 1201;
+  bottom: 110px;
+}
+/* On a phone the card docks above the search bar as a short strip: its name
+   and its two buttons. There it covers neither the globe's middle nor the
+   buttons along the top, and it sits by the thumb. It gives way to an open
+   sheet and to the keyboard, as it does to a dialog (StoriesView). */
+body.mobile-shell #gev-stories .gs-pop {
+  top: auto !important;
+  right: 12px !important;
+  bottom: calc(
+    var(--mobile-tab-space) + 100px + var(--world-timeline-lift, 0px)
+  );
+  left: 12px !important;
+  width: auto;
+  padding: 12px 14px;
+}
+body.mobile-shell #gev-stories .gs-pop::before,
+body.mobile-shell #gev-stories .gs-pop p {
+  display: none;
+}
+body.mobile-shell #gev-stories .gs-pop .k,
+body.mobile-shell #gev-stories .gs-pop h2 {
+  display: inline;
+  margin: 0;
+}
+body.mobile-shell #gev-stories .gs-pop h2 {
+  margin-inline-start: 8px;
+  font-size: 15px;
+}
+body.mobile-shell #gev-stories .gs-pop .row {
+  margin-top: 10px;
+}
+body.mobile-shell:is([data-mobile-sheet], .mobile-keyboard-open)
+  #gev-stories
+  .gs-pop {
+  display: none;
+}
+/* A short screen (a phone on its side) has no room for the strip under the
+   corner column: Power Up, the language and, below them, the Stories button.
+   There the strip stops short of the column (its 12px inset, a 36px button
+   and an 8px gap) and never lies over those buttons. */
+@media (max-height: 460px) {
+  body.mobile-shell #gev-stories .gs-pop {
+    right: 56px !important;
+  }
+  :root[dir='rtl'] body.mobile-shell #gev-stories .gs-pop {
+    right: 12px !important;
+    left: 56px !important;
+  }
+}
+/* Leave dialog and assistant controls unobstructed: the card everywhere, the
+   button on a phone, where a dialog fills the screen. */
+html.assistant-panel-open #gev-stories .gs-pop,
+:is(.assistant-panel-open, .omnibar-has-results)
+  body.mobile-shell
+  #gev-stories
+  :is(.gs-entry, .gs-pop),
+.corner-picker-open body.mobile-shell #gev-stories :is(.gs-entry, .gs-pop),
+html.dialog-open body.mobile-shell #gev-stories .gs-entry,
+html.dialog-open #gev-stories .gs-pop {
+  display: none;
+}
+/* Shared with the screens' panels (stories.css). */
+@keyframes gsx-popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Over a live globe a backdrop blur is redrawn every frame (costly on
+   software WebGL): the closed-state pieces use a near-opaque fill instead. */
+#gev-stories .gs-entry,
+#gev-stories .gs-pop,
+#gev-stories .gs-opened-toast {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#gev-stories .gs-pop,
+#gev-stories .gs-opened-toast {
+  background: rgb(var(--color-surface-rgb) / 0.95);
+}
+
+/* GEV's phone layout: icon-only, the size of the icon buttons beside it. */
+#gev-stories .gs-entry.gs-entry-compact {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#gev-stories .gs-entry.gs-entry-compact span {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gev-stories .h-pop,
+  #gev-stories .h-toast {
+    animation: none;
+  }
+  #gev-stories .tbtn {
+    transition: none;
+  }
+}

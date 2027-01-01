@@ -1,0 +1,262 @@
+/* ── Visual panel: sections and one card style for every control ───────
+   Look · Map source · Overlay (HUD, detection, 3D, Scope, Clean UI) ·
+   Effects (Celestial, Bloom, Sharpen) · Reset. Each control is a card: a
+   header row with its icon, name and an on/off pill, and its settings
+   underneath. */
+
+/* ── Presets and map source at the top of the panel ─────────────────── */
+.visual-presets {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.visual-presets__heading {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font: 600 10px/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.visual-presets__heading--row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visual-presets__status {
+  color: var(--accent);
+}
+
+.visual-presets__status.warn {
+  color: var(--color-orange-pale);
+}
+
+/* The look picker (VisualLooks): its heading and six tiles, here and in
+   Cockpit's Visual panel. */
+.visual-looks {
+  display: grid;
+  gap: 8px;
+}
+
+.visual-presets__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.visual-presets__style {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding-inline: 4px;
+  color: rgb(var(--color-text-primary-rgb) / 0.78);
+  background: rgb(var(--color-white-rgb) / 0.03);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+}
+
+.visual-presets__style:hover {
+  color: var(--text-primary);
+  background: rgb(var(--color-white-rgb) / 0.06);
+}
+
+.visual-presets__style.active {
+  color: var(--selected-text);
+  background: var(--selected-fill);
+  border-color: var(--selected-border);
+}
+
+/* Selection remains visible when keyboard focus moves to another tile. */
+@media (forced-colors: active) {
+  .visual-presets__style.active {
+    border-block-end: 3px double Highlight;
+  }
+}
+
+.visual-presets__icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.visual-presets__label {
+  font: 500 11px/1 var(--font-sans);
+}
+
+/* A tile's key (1–6) is the kit's key box, in the tile's corner; a touch
+   screen has no keys to hint at. */
+.visual-presets__key {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+}
+
+.visual-presets__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Touch: the rows of chips sit far enough apart for each chip's tap area
+   (tap-area.css). */
+@media (pointer: coarse) {
+  .visual-presets__chips {
+    row-gap: 8px;
+  }
+}
+
+/* The map sources are pressable chips (chip.css); a source's requirement
+   follows its name, quieter. */
+.visual-presets__chip small {
+  font-size: inherit;
+  opacity: 0.6;
+}
+
+.visual-presets__chip.unavailable {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The body is display: contents, so its children are the panel's own flex
+   items: keep them full width and unshrunk. */
+#pp-toggles .pp-panel-body > * {
+  flex: none !important;
+  align-self: stretch !important;
+  box-sizing: border-box;
+}
+
+#pp-toggles .pp-panel-body > .pp-toggle-group,
+#pp-toggles .pp-panel-body > .pp-row {
+  margin-bottom: 0.4rem !important;
+}
+
+#pp-toggles .pp-section-heading,
+:is(#pp-toggles, #cockpit-display-panel) .visual-presets__heading {
+  margin: 0.7rem 2px 0.35rem;
+  text-align: start;
+  color: rgb(var(--color-text-primary-rgb) / 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+}
+
+:is(#pp-toggles, #cockpit-display-panel) .visual-presets__heading:first-child {
+  margin-top: 0.2rem;
+}
+
+/* The Display panel's card skin. */
+:root #pp-toggles .pp-toggle-group {
+  width: 100%;
+  overflow: hidden;
+  background: rgb(var(--color-white-rgb) / 0.03);
+  border: 1px solid rgb(var(--color-white-rgb) / 0.07);
+  border-radius: calc(10px * var(--corner-scale));
+}
+
+/* The header row of a card, and the lone Clean UI row. The kit's toggle at
+   its end shows the state (toggle.css); the row adds nothing to it. */
+:root #pp-toggles .pp-toggle-group > .pp-row,
+:root #pp-toggles .pp-panel-body > .pp-row {
+  width: 100%;
+  padding: 0 12px;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root #pp-toggles .pp-panel-body > .pp-row {
+  background: rgb(var(--color-white-rgb) / 0.03);
+  border: 1px solid rgb(var(--color-white-rgb) / 0.07);
+  border-radius: var(--button-radius);
+}
+
+:root #pp-toggles .pp-row .pp-icon {
+  width: 18px;
+  font-size: 15px;
+  text-align: center;
+  color: rgb(var(--color-text-cool-rgb) / 0.75);
+}
+
+:root #pp-toggles .pp-row .pp-label {
+  color: rgb(var(--color-text-tint-rgb) / 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+:root #pp-toggles .pp-row:has(> .ui-toggle[aria-pressed='true']) .pp-icon {
+  color: var(--accent);
+}
+
+:root #pp-toggles .pp-toggle-group > .pp-row:hover,
+:root #pp-toggles .pp-panel-body > .pp-row:hover {
+  background: rgb(var(--color-white-rgb) / 0.04);
+}
+
+/* Settings inside a card: separated by hairlines, no boxes of their own. */
+:root #pp-toggles .pp-toggle-group .pp-slider-row.visible,
+:root
+  #pp-toggles
+  .pp-toggle-group
+  .pp-slider-row:is(.visible, #scope-slider-row, #scope-opacity-row) {
+  margin: 0;
+  padding: 7px 12px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgb(var(--color-white-rgb) / 0.05);
+  border-radius: 0;
+}
+
+/* Reset to default, at the foot of the Visual panel. */
+#pp-toggles .pp-reset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.2rem !important;
+  padding-inline: 0.55rem;
+  color: rgb(var(--color-text-primary-rgb) / 0.85);
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px dashed rgb(var(--color-white-rgb) / 0.18);
+  cursor: pointer;
+}
+
+#pp-toggles .pp-reset-btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+#pp-toggles .pp-reset-btn:hover,
+#pp-toggles .pp-reset-btn:focus-visible {
+  color: var(--color-white);
+  border-color: rgb(var(--color-accent-bright-rgb) / 0.5);
+  background: rgb(var(--color-accent-bright-rgb) / 0.06);
+}
+
+/* A map layer row under Map Source (`publishMapLayer`). */
+.visual-presets__layer {
+  width: 100%;
+}
+
+/* Shown via overlays.css while desktop windows are 640px tall or less. */
+.pp-hud-short-note {
+  display: none;
+  margin: 0;
+  padding: 0 12px 8px;
+  color: rgb(var(--color-text-cool-rgb) / 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  line-height: 1.35;
+}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-locale-pending data-icons-pending>
+<html lang="pt-BR" data-locale-pending data-icons-pending>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>God's Eye View</title>
+  <title>Olho da Avix pelo Mundo — XD Plans</title>
   <!-- Raster fallbacks: Safari ignores an SVG apple-touch-icon and falls back to a
        screenshot of the page, so an installed app needs a real PNG. Regenerate
        these from the logo with `node scripts/generate-icons.mjs`. -->
@@ -29,6 +29,7 @@
   <!-- After the fonts' own stylesheets, as in the built page: theirs sets every
        icon to 24px, and a rule here as specific must win. -->
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/avix-intro.css" />
 </head>
 <body>
   <div class="gev-view" data-gev-view="scene-chrome"></div>
@@ -46,12 +47,36 @@
   <!-- Loading screen -->
   <div id="loading-screen">
     <div class="loader-content">
-      <span class="loader-logo brand-logo" data-logo-gaze data-logo-src="/logo.svg" aria-hidden="true"><img src="/logo.svg" alt="" /></span>
-      <h2 translate="no">GOD'S EYE <span class="title-accent">VIEW</span></h2>
-      <p class="loader-status" data-i18n>Initializing photorealistic world...</p>
+      <span class="loader-logo brand-logo" aria-hidden="true"><img src="/avix-logo.svg" alt="" /></span>
+      <h2 translate="no">OLHO DA AVIX <span class="title-accent">PELO MUNDO</span></h2>
+      <p class="loader-status" data-i18n>Abrindo os olhos da Avix para o mundo...</p>
     </div>
   </div>
 
+  <!-- Introdução Olho da Avix pelo Mundo (XD Plans) -->
+  <div id="avix-intro" role="dialog" aria-label="Introdução Olho da Avix pelo Mundo">
+    <div class="avix-intro-stage">
+      <svg class="avix-intro-face" viewBox="0 0 400 400" aria-hidden="true">
+        <path d="M200 30 C110 30 70 110 78 210 C84 290 60 350 40 380 L360 380 C340 350 316 290 322 210 C330 110 290 30 200 30Z" fill="#c8102e"/>
+        <ellipse cx="200" cy="205" rx="92" ry="118" fill="#ffd9c4"/>
+        <path d="M108 190 C120 95 280 95 292 190 C260 130 140 130 108 190Z" fill="#e01a35"/>
+        <g class="avix-eye">
+          <ellipse cx="200" cy="215" rx="46" ry="30" fill="#fff"/>
+          <circle cx="200" cy="215" r="24" fill="#1b6fd1"/>
+          <circle class="avix-earth" cx="200" cy="215" r="17" fill="#2e9e5b"/>
+          <path d="M190 202 q12-8 20 2 q-4 10-16 8 q-10-2-4-10Z M196 224 q14-4 18 6 q-8 8-18 2Z" fill="#7ed491"/>
+          <circle cx="200" cy="215" r="6" fill="#0a0a0f"/>
+          <circle cx="208" cy="206" r="4" fill="#fff"/>
+        </g>
+        <path d="M150 178 q50-22 100 0" stroke="#7a0c1d" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M172 292 q28 16 56 0" stroke="#b03050" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+      <img class="avix-intro-logo" src="/avix-logo.svg" alt="Olho da Avix pelo Mundo — Enxergando o melhor do mundo para você" />
+      <p class="avix-intro-credit">XD Plans · criado por David Xavier</p>
+      <button id="avix-intro-skip" type="button">Pular</button>
+    </div>
+  </div>
+  <script src="/avix-intro.js" defer></script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

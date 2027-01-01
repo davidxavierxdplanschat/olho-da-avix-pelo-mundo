@@ -15,3 +15,11 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
   - Estado atual honesto: repositório recém-criado, README e conceito; código em construção por partes.
 - Imagem conceito incluída em `assets/olho-da-avix-pelo-mundo.svg` (o olho da Avix com a Terra na pupila e hologramas de clima, tempo, localização e segurança).
 - Nesta etapa, o código do projeto original ainda **não** foi clonado — primeiro o repositório e o README, como o David decidiu.
+
+## 2027-01-01 — Etapa 2: logotipo e introdução animada
+
+- Introdução animada curta e leve (JavaScript puro, sem dependências): a Avix aparece, a câmera dá zoom no olho dela, a Terra na pupila cresce e vira o globo, e o painel abre. Botão "Pular" e respeito a `prefers-reduced-motion`.
+- Logotipo em `public/avix-logo.svg`: nome por extenso, olho da Avix no lugar da marca e globinho da Terra na frase, com o slogan "Enxergando o melhor do mundo para você".
+- Título da página e tela de carregamento com a identidade Olho da Avix pelo Mundo (XD Plans).
+- Arquivos novos: `public/avix-intro.css`, `public/avix-intro.js`, `public/avix-logo.svg`; `index.html` apenas ganhou os links da introdução e a nova identidade na tela inicial. Nenhuma chave/API foi alterada.
+- Créditos e licença do projeto original (God's Eye View, Bilawal Sidhu/Halfpixel, MIT) preservados; README, READMEbase e LICENSE intactos.

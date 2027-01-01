@@ -1,0 +1,13 @@
+/* Olho da Avix pelo Mundo — introdução (XD Plans). Leve, sem dependências. */
+#avix-intro{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#2a0a12 0%,#0a0a0f 62%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s ease}
+#avix-intro.avix-intro-out{opacity:0;pointer-events:none}
+.avix-intro-stage{text-align:center;padding:24px;max-width:92vw}
+.avix-intro-face{width:min(46vmin,340px);height:auto;filter:drop-shadow(0 0 34px rgba(224,26,53,.45));animation:avix-appear .7s ease both,avix-zoom 2.1s ease-in .8s both;transform-origin:50% 53.75%}
+.avix-intro-logo{display:block;width:min(88vw,560px);margin:18px auto 6px;animation:avix-rise .7s ease 1.9s both}
+.avix-intro-credit{color:#f3c6cd;font:500 14px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:avix-rise .7s ease 2.15s both}
+#avix-intro-skip{margin-top:16px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+#avix-intro-skip:hover{background:#c8102e;border-color:#c8102e}
+@keyframes avix-appear{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes avix-zoom{0%{transform:scale(1)}70%{transform:scale(3.4);opacity:1}100%{transform:scale(6);opacity:0}}
+@keyframes avix-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.avix-intro-face,.avix-intro-logo,.avix-intro-credit{animation:none}}

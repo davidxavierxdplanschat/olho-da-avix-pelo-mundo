@@ -217,7 +217,7 @@ test('the page shows its waiting text once its language applies', async () => {
   assert.equal(doc.documentElement.hasAttribute('data-locale-pending'), false);
 });
 
-test('the page keeps its waiting text hidden until then, logo and title shown', async () => {
+test('the page keeps its waiting text hidden until then, portrait and title independent of locale', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(
     new URL('../../index.html', import.meta.url),
@@ -227,7 +227,7 @@ test('the page keeps its waiting text hidden until then, logo and title shown', 
     new URL('../ui/styles/controls.css', import.meta.url),
     'utf8',
   );
-  assert.match(html, /<html lang="en" data-locale-pending[\s>]/);
+  assert.match(html, /<html lang="pt-BR" data-locale-pending[\s>]/);
   assert.match(
     css,
     /html\[data-locale-pending\] \[data-i18n\] \{\s*visibility: hidden;/,
@@ -236,7 +236,7 @@ test('the page keeps its waiting text hidden until then, logo and title shown', 
   assert.match(loader, /<p class="loader-status" data-i18n>/);
   assert.doesNotMatch(loader.match(/<h2[^>]*>/)[0], /data-i18n/);
   assert.doesNotMatch(
-    loader.match(/<span class="loader-logo[^>]*>/)[0],
+    loader.match(/<img id="avix-portrait"[^>]*>/)[0],
     /data-i18n/,
   );
 });

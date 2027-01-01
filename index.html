@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preload" as="image" href="/avix.png" />
   <title>Olho da Avix pelo Mundo — XD Plans</title>
   <!-- Raster fallbacks: Safari ignores an SVG apple-touch-icon and falls back to a
        screenshot of the page, so an installed app needs a real PNG. Regenerate
@@ -44,25 +45,16 @@
   <div class="gev-view" data-gev-view="intel-hud"></div>
   <div id="gev-stories-host" class="gev-view" data-gev-view="stories"></div>
 
-  <!-- Loading screen -->
+  <!-- A mesma cobertura acompanha o carregamento do Cesium e a abertura XD. -->
   <div id="loading-screen">
-    <div class="loader-content">
-      <span class="loader-logo brand-logo" aria-hidden="true"><img src="/avix-logo.svg" alt="" /></span>
-      <h2 translate="no">OLHO DA AVIX <span class="title-accent">PELO MUNDO</span></h2>
-      <p class="loader-status" data-i18n>Abrindo os olhos da Avix para o mundo...</p>
-    </div>
-  </div>
-
-  <!-- Introdução Olho da Avix pelo Mundo (XD Plans) -->
-  <div id="avix-intro" role="dialog" aria-label="Introdução Olho da Avix pelo Mundo">
-    <div class="avix-intro-stage">
-      <div class="avix-intro-photo">
-        <img class="avix-intro-character" src="/avix-personagem.svg" alt="Avix inteira, cabelo vermelho longo e uniforme vermelho XD" />
-        <span class="avix-intro-earth" aria-hidden="true"></span>
-      </div>
-      <img class="avix-intro-logo" src="/avix-logo.svg" alt="Olho da Avix pelo Mundo — Enxergando o melhor do mundo para você" />
-      <p class="avix-intro-credit">XD Plans · criado por David Xavier</p>
+    <div id="avix-intro">
+      <img id="avix-portrait" src="/avix.png" alt="Avix, da XD Plans" fetchpriority="high" />
+      <img id="avix-earth" src="/avix-terra.webp" alt="" />
       <button id="avix-intro-skip" type="button">Pular</button>
+    </div>
+    <div class="loader-content">
+      <h2 translate="no">OLHO DA AVIX <span class="title-accent">PELO MUNDO</span></h2>
+      <p class="loader-status" data-i18n>Initializing photorealistic world...</p>
     </div>
   </div>
   <script src="/avix-intro.js" defer></script>

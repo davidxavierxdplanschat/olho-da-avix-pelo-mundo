@@ -30,3 +30,11 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
 - Novo asset `public/avix-personagem.svg` com a imagem real da personagem embutida e leve (720×720), sem dependência externa.
 - Animação refeita: a Avix aparece inteira, a câmera amplia suavemente até o olho dela, a Terra surge na pupila e cresce, o logotipo entra e o painel abre (~4,2s; clique ou "Pular" encerra; `prefers-reduced-motion` respeitado).
 - Arquivos alterados: `index.html`, `public/avix-intro.css`, `public/avix-intro.js`, `public/avix-personagem.svg` (novo) e este registro. Nenhuma chave/API alterada; créditos e licença originais preservados.
+
+## 2027-01-01 — Da pupila da Avix ao Cesium
+
+- A abertura usa o PNG original de 1080 × 1080 enviado pelo David, com o enquadramento completo do retrato e escala uniforme. O zoom acompanha a pupila à direita da imagem.
+- A Terra da pupila usa a textura Natural Earth II distribuída com o Cesium, projetada sobre uma esfera com a vista inicial do Brasil. A câmera do aplicativo continua livre para abrir outras regiões e links compartilhados.
+- A animação dura 3,35 s e a transição para o painel dura 0,55 s. O Cesium carrega em paralelo. Se demorar, a Terra permanece estática com o status até o aplicativo liberar a tela. Clique ou “Pular” remove a animação. A preferência por movimento reduzido dispensa o zoom e a transição.
+- Validação no Chrome em localhost:4174 com recarga, abertura completa, clique, botão, movimento reduzido e tela de celular. Testes de HTML, idioma, abertura e inicialização do painel executados com o carregador Vue do projeto.
+- Sem novas dependências ou alterações nas camadas, chaves, APIs, README, READMEbase, licença ou créditos.

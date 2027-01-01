@@ -617,6 +617,8 @@ advanced `dev-fresh.sh` configuration.
 
 For headless machines, coding agents, or scripted setups:
 
+> **Configuração local:** se ainda não existir um arquivo `.env`, copie `.env.example` para `.env` e preencha os valores. Não envie o `.env` ao repositório.
+
 ```bash
 # Put keys in .env (see .env.example), or pass them as env vars:
 OPENAI_API_KEY="…" AISSTREAM_API_KEY="…" npm run dev -- --host localhost --port 4173

@@ -1,7 +1,7 @@
 (() => {
   const intro = document.getElementById('avix-intro');
   const cover = document.getElementById('loading-screen');
-  const portrait = document.getElementById('avix-portrait');
+  const portrait = document.getElementById('avix-face');
   const earth = document.getElementById('avix-earth');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const params = new URLSearchParams(location.search);
@@ -80,7 +80,7 @@
   }
 
   const timeout = setTimeout(skip, 4000);
-  Promise.all([portrait.decode(), earth.decode()])
+  Promise.all([portrait.querySelector('img').decode(), earth.decode()])
     .then(play)
     .catch(skip)
     .finally(() => clearTimeout(timeout));

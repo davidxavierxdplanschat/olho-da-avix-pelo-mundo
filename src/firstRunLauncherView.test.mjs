@@ -1,5 +1,5 @@
 // src/firstRunLauncherView.test.mjs — the welcome view renders the 1-screen
-// Keyhole launcher initFirstRunExperience presents, and its controls, keyboard
+// Avix launcher initFirstRunExperience presents, and its controls, keyboard
 // handlers, and checkbox call the launcher's controls.
 import './testSupport/registerDom.mjs';
 import test from 'node:test';
@@ -88,7 +88,7 @@ async function launch(
   };
 }
 
-test('the card is hidden until initialized, then reveals the 1-screen Keyhole welcome', async (t) => {
+test('the card is hidden until initialized, then reveals the 1-screen Avix welcome', async (t) => {
   document.body.replaceChildren();
   const pinia = createPinia();
   const app = createApp(WelcomeView).use(pinia);
@@ -107,48 +107,39 @@ test('the card is hidden until initialized, then reveals the 1-screen Keyhole we
   assert.equal(root.querySelector('[data-first-run-status]').textContent, '');
   assert.equal(
     root.querySelector('#first-run-title').textContent,
-    'Your window to the world',
+    'Olho da Avix pelo Mundo',
   );
   // Auto-reveal focuses the dialog container itself rather than the primary
   // button so no unsolicited keyboard focus ring flashes on first paint.
   assert.ok(document.activeElement === root);
 
-  // Keyhole hero is present; dead multi-step / analyst chrome is gone.
-  const keyholeHero = root.querySelector('[data-first-run-mode="god"]');
-  assert.ok(keyholeHero);
-  assert.equal(
-    keyholeHero.querySelector('.first-run-mode-title strong').textContent,
-    'KEYHOLE',
-  );
-  assert.equal(
-    keyholeHero.querySelector('.first-run-mode-title .ui-chip').textContent,
-    'CINEMATIC',
-  );
+  assert.equal(root.querySelector('.first-run-hero').getAttribute('role'), 'img');
+  assert.equal(root.querySelector('[data-first-run-mode="god"]'), null);
   assert.equal(root.querySelector('[data-first-run-mode="analyst"]'), null);
   assert.equal(root.querySelector('.first-run-dots'), null);
   assert.equal(root.querySelector('.first-run-back'), null);
   assert.equal(root.querySelector('[data-first-run-start]'), null);
   assert.equal(root.querySelector('[data-first-run-stories]'), null);
 
-  // Three tips render directly on the single screen.
+  // Four shortcuts render directly on the single screen.
   assert.deepEqual(
     [...root.querySelectorAll('.first-run-tips .first-run-tip strong')].map(
       (node) => node.textContent,
     ),
-    ['Fly anywhere', 'Smart layers', 'Inspect & looks'],
+    ['Veja os voos ao vivo', 'Veja o clima', 'Ative o trânsito', 'Notícias do lugar'],
   );
 
-  // Single-click CTA launches Keyhole directly.
+  // Single-click CTA launches Avix directly.
   const primary = root.querySelector('[data-first-run-primary]');
   assert.equal(primary.dataset.firstRunChoice, 'explore');
-  assert.match(primary.textContent, /ENTER KEYHOLE/);
+  assert.match(primary.textContent, /Entrar com a Avix/);
   assert.deepEqual(primary.getAttribute('aria-describedby').split(' '), [
     'first-run-title',
     'first-run-description',
   ]);
 });
 
-test('a single click or Enter launches Keyhole and dismisses for the session', async (t) => {
+test('a single click or Enter launches Avix and dismisses for the session', async (t) => {
   const { root, sessionStorageRef } = await launch(t);
   const enter = root.querySelector('[data-first-run-primary]');
   const repeated = new KeyboardEvent('keydown', {
@@ -172,7 +163,7 @@ test('a single click or Enter launches Keyhole and dismisses for the session', a
   assert.notEqual(sessionStorageRef.read(), null);
 });
 
-test('pressing Enter on the auto-focused dialog launches Keyhole', async (t) => {
+test('pressing Enter on the auto-focused dialog launches Avix', async (t) => {
   const { root, sessionStorageRef } = await launch(t);
   assert.ok(document.activeElement === root);
   root.dispatchEvent(
@@ -277,3 +268,17 @@ test('ESC closes the card, returns focus, and removes it without a transition', 
   await nextTick();
   assert.equal(document.getElementById('first-run-launcher') === null, true);
 });
+
+for (const layer of ['flights', 'weather-radar', 'traffic', 'news']) {
+  test(`the ${layer} shortcut enables only its own layer`, async (t) => {
+    const calls = [];
+    const { root } = await launch(t, {
+      dataManager: { setEnabled: (...args) => calls.push(args) },
+    });
+    assert.deepEqual(calls, []);
+    root.querySelector(`[data-first-run-choice="${layer}"]`).click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(calls, [[layer, true, { origin: 'user' }]]);
+    assert.equal(root.classList.contains('visible'), false);
+  });
+}

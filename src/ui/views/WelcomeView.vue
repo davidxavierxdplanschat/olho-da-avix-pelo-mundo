@@ -1,10 +1,9 @@
 <script setup>
+import { AVIX_SHORTCUTS } from '../../firstRunExperience.js';
 import { storeToRefs } from 'pinia';
 import { onBeforeUnmount, onMounted } from 'vue';
-import { t } from '../../i18n/index.js';
 import UiButton from '../kit/UiButton.vue';
 import UiCheckbox from '../kit/UiCheckbox.vue';
-import UiChip from '../kit/UiChip.vue';
 import UiDialogHeader from '../kit/UiDialogHeader.vue';
 import UiIcon from '../kit/UiIcon.vue';
 import { followSelectorRootClass } from '../rail/rootClass.js';
@@ -32,10 +31,10 @@ const { launcher, controls } = storeToRefs(useFirstRunStore());
 const suppressBoxAttrs = { 'data-first-run-suppress': '' };
 const closeAttrs = { 'data-first-run-dismiss': '' };
 
-function onPrimary(event) {
+function onPrimary(event, choice = 'explore') {
   if (launcher.value?.busy === 'true' || launcher.value?.closing) return;
   if (event?.detail > 1) return;
-  controls.value?.choose('explore');
+  controls.value?.choose(choice);
 }
 
 function onPrimaryKeydown(event) {
@@ -70,94 +69,36 @@ function onSuppress(event) {
     :aria-busy="launcher?.busy ?? undefined"
     :data-state="launcher?.state ?? undefined"
   >
-    <div class="first-run-scanline" aria-hidden="true"></div>
-    <!-- The close button: phones and tablets have no ESC key. It closes
-         exactly as ESC does, for this session only. -->
+    <div class="first-run-hero" role="img" aria-label="Avix apresentando o globo terrestre"></div>
     <UiDialogHeader
       title-id="first-run-title"
-      :close-label="t('Close')"
+      close-label="Fechar"
       :close-attrs="closeAttrs"
       @close="controls?.dismiss()"
-      >{{ t('Your window to the world') }}</UiDialogHeader
-    >
-    <p id="first-run-description">{{ t('It feels like a forbidden cockpit—then you realize the sources are public and the data is real.') }}</p>
+    >Olho da <em>Avix</em> pelo Mundo</UiDialogHeader>
     <div class="first-run-choices ui-scroll" :data-scrollable="launcher?.scrollable ?? undefined">
-      <div class="first-run-hero" data-first-run-mode="god">
-        <div class="first-run-preview first-run-preview--god" aria-hidden="true">
-          <i>
-            <svg class="first-run-globe" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1">
-              <circle cx="32" cy="32" r="26" />
-              <path d="M6 32h52M10 19h44M10 45h44" />
-              <g class="first-run-meridians">
-                <ellipse cx="32" cy="32" rx="26" ry="26" style="--m: 0" />
-                <ellipse cx="32" cy="32" rx="26" ry="26" style="--m: 0.38" />
-                <ellipse cx="32" cy="32" rx="26" ry="26" style="--m: 0.71" />
-                <ellipse cx="32" cy="32" rx="26" ry="26" style="--m: 0.92" />
-              </g>
-            </svg>
-          </i>
-          <svg class="first-run-callouts" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1">
-            <path class="first-run-brackets" d="M12 24V12h12M336 12h12v12M348 126v12h-12M24 138H12v-12" />
-            <circle class="first-run-orbit" cx="180" cy="68" r="46" />
-            <g class="first-run-callout first-run-callout--a">
-              <circle class="first-run-blip" cx="198" cy="52" r="2" />
-              <circle class="first-run-ping" cx="198" cy="52" r="2" />
-              <polyline class="first-run-leader" points="198,52 224,28 290,28" pathLength="1" />
-              <path class="first-run-label" d="M228 23h36M228 33h22" />
-            </g>
-            <g class="first-run-callout first-run-callout--b">
-              <circle class="first-run-blip" cx="162" cy="84" r="2" />
-              <circle class="first-run-ping" cx="162" cy="84" r="2" />
-              <polyline class="first-run-leader" points="162,84 136,106 70,106" pathLength="1" />
-              <path class="first-run-label" d="M76 101h36M76 111h22" />
-            </g>
-            <g class="first-run-time">
-              <line class="first-run-time-track" x1="112" y1="132" x2="248" y2="132" />
-              <path class="first-run-time-ticks" d="M112 130v4 M129 131v2 M146 130v4 M163 131v2 M180 130v4 M197 131v2 M214 130v4 M231 131v2 M248 130v4" />
-              <line class="first-run-time-played" x1="112" y1="132" x2="248" y2="132" />
-              <g class="first-run-time-head">
-                <line x1="112" y1="127" x2="112" y2="137" />
-                <path d="M110 126h4l-2 2.5z" />
-              </g>
-            </g>
-          </svg>
-        </div>
-        <div class="first-run-hero-caption">
-          <p class="first-run-mode-title">
-            <strong>{{ t('KEYHOLE') }}</strong>
-            <UiChip selected>{{ t('CINEMATIC') }}</UiChip>
-          </p>
-          <p class="first-run-hero-meta">{{ t('spy-satellite scope, tactical HUD, FLIR · NVG · CRT') }}</p>
-        </div>
+      <p class="avix-slogan">Enxergando o melhor do mundo para você.</p>
+      <p id="first-run-description">Olá, eu sou a Avix! Escolha um lugar no mapa para ver imagens das ruas e acompanhar tempestades. Use dados públicos e reais para planejar seu dia e suas viagens.</p>
+      <div class="first-run-tips">
+        <button
+          v-for="item in AVIX_SHORTCUTS"
+          :key="item.id"
+          type="button"
+          class="first-run-tip"
+          :data-first-run-choice="item.id"
+          :aria-disabled="String(launcher?.busy === 'true')"
+          @keydown.enter="onPrimaryKeydown"
+          @click="onPrimary($event, item.id)"
+        >
+          <UiIcon :name="item.icon" :size="25" />
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.hint }}</small>
+        </button>
       </div>
-
-      <ul class="first-run-tips">
-        <li class="first-run-tip first-run-tip--search">
-          <span class="first-run-tip-art" aria-hidden="true"><UiIcon name="search" :size="null" /><i class="first-run-tip-caret"></i></span>
-          <span class="first-run-tip-copy">
-            <strong>{{ t('Fly anywhere') }}</strong>
-            <small>{{ t('Press / to search places, live flights, ships or > commands.') }}</small>
-          </span>
-        </li>
-        <li class="first-run-tip first-run-tip--layers">
-          <span class="first-run-tip-art" aria-hidden="true"><UiIcon name="layers" :size="null" /><i class="first-run-tip-dot"></i></span>
-          <span class="first-run-tip-copy">
-            <strong>{{ t('Smart layers') }}</strong>
-            <small>{{ t('AUTO adapts feeds as you zoom. Pin or toggle any feed in DATA LAYERS.') }}</small>
-          </span>
-        </li>
-        <li class="first-run-tip first-run-tip--context">
-          <span class="first-run-tip-art" aria-hidden="true"><UiIcon name="my_location" :size="null" /><i class="first-run-tip-ring"></i></span>
-          <span class="first-run-tip-copy">
-            <strong>{{ t('Inspect & looks') }}</strong>
-            <small>{{ t('Click anything for details, or press 1–6 for CRT, NVG and FLIR looks.') }}</small>
-          </span>
-        </li>
-      </ul>
     </div>
     <div class="ui-dialog-footer first-run-footer">
       <UiCheckbox class="first-run-suppress" :input-attrs="suppressBoxAttrs" @change="onSuppress">
-        <span>{{ t("Don't show this again") }}</span>
+        <span>Não mostrar novamente</span>
       </UiCheckbox>
       <!-- The status line: empty until a mission or storage refusal reports a
            note. It sits in the footer row, so it never changes the card's
@@ -174,7 +115,7 @@ function onSuppress(event) {
         @keydown.enter="onPrimaryKeydown"
         @click="onPrimary"
       >
-        {{ t('ENTER KEYHOLE') }} <UiIcon name="arrow_forward" :size="null" />
+        Entrar com a Avix <UiIcon name="arrow_forward" :size="null" />
       </UiButton>
     </div>
   </aside>

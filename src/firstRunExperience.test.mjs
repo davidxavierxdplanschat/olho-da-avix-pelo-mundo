@@ -541,7 +541,7 @@ function missionSpy({
   };
 }
 
-test('the menu is the three owner-ordered missions', () => {
+test('the three original missions stay available', () => {
   // INFRASTRUCTURE was removed after the owner playtested it: enabling all
   // three bundled layers at once put ~5,700 entities on a full-earth view and
   // tanked the frame rate. The layers stay reachable by hand and by voice; what
@@ -730,13 +730,13 @@ test('markup, startup ordering and accessibility remain pinned', async () => {
     html,
     /id="first-run-launcher"[^>]*role="dialog"[^>]*aria-labelledby="first-run-title"[^>]*tabindex="-1"[^>]*hidden/,
   );
-  assert.equal((html.match(/data-first-run-choice=/g) || []).length, 1);
+  assert.equal((html.match(/data-first-run-choice=/g) || []).length, 5);
   assert.match(html, /data-first-run-choice="explore"/);
   assert.doesNotMatch(html, /data-first-run-next/);
   assert.doesNotMatch(html, /data-first-run-mode="analyst"/);
   assert.ok(
     html.includes(
-      '<h2 id="first-run-title" class="ui-dialog-title">Your window to the world</h2>',
+      '<h2 id="first-run-title" class="ui-dialog-title">Olho da <em>Avix</em> pelo Mundo</h2>',
     ),
     'the 1-screen welcome headline uses the unified brand tagline',
   );
@@ -744,12 +744,8 @@ test('markup, startup ordering and accessibility remain pinned', async () => {
     html.includes('YOUR WINDOW TO THE WORLD'),
     'SceneChromeView uses the unified brand tagline',
   );
-  assert.ok(
-    html.includes(
-      '<p id="first-run-description">It feels like a forbidden cockpit—then you realize the sources are public and the data is real.</p>',
-    ),
-    'the maintainer-authored first-run line stays verbatim',
-  );
+  assert.match(html, /id="first-run-description">[^<]*imagens das ruas[^<]*dados públicos e reais/);
+  assert.match(html, /Enxergando o melhor do mundo para você/);
   assert.match(
     html,
     /data-first-run-status[^>]*role="status"[^>]*aria-live="polite"/,
@@ -815,43 +811,9 @@ test('reduced motion stops every first-run animation, however specific', () => {
     new URL('./ui/styles/first-run.css', import.meta.url),
     'utf8',
   );
-  // Every rule that starts an infinite animation must be matched by a
-  // reduced-motion rule at least as specific, or the animation keeps running.
-  const reduced = [
-    ...css.matchAll(
-      /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g,
-    ),
-  ]
-    .map((m) => m[1])
-    .join('\n');
-  const squash = (selector) => selector.replace(/\s+/g, ' ').trim();
-  const reducedSelectors = new Set(
-    [...reduced.matchAll(/([^{}]+)\{[^}]*animation: none/g)].flatMap((m) =>
-      m[1].split(/,(?![^(]*\))/).map(squash),
-    ),
-  );
-  const animated = [
-    ...css.matchAll(/([^{}@]+)\{[^}]*animation: [^;]*infinite/g),
-  ]
-    .flatMap((m) => m[1].split(/,(?![^(]*\))/).map(squash))
-    .filter((selector) => !selector.startsWith('/*'));
-  assert.ok(animated.length > 5, 'found the animated rules');
-  const covered = (selector) => {
-    if (reducedSelectors.has(selector)) return true;
-    // An :is() group in the reduced block covers each of its members.
-    return [...reducedSelectors].some((reducedSelector) => {
-      const group = reducedSelector.match(/^(.*) :is\(([^)]*)\)$/);
-      return (
-        group &&
-        group[2]
-          .split(',')
-          .map((part) => `${group[1]} ${part.trim()}`)
-          .includes(selector)
-      );
-    });
-  };
-  const missing = animated.filter((selector) => !covered(selector));
-  assert.deepEqual(missing, [], 'animations reduced motion leaves running');
+  assert.doesNotMatch(css, /animation:[^;]*infinite/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{[^@]*animation: avix-arrive/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*#first-run-launcher \* \{[^}]*animation: none/);
 });
 
 test('the welcome backdrop softens the globe and rails without blocking pointer input', () => {
@@ -905,7 +867,7 @@ test('the card closes without a keyboard: its header has the shared close button
   // The shared dialog header: the title, then the close button.
   assert.match(
     header,
-    /<h2 id="first-run-title" class="ui-dialog-title">Your window to the world<\/h2>\s*<button type="button" class="[^"]*\bui-dialog-close\b[^"]*"[^>]*aria-label="Close"[^>]*data-first-run-dismiss[^>]*>/,
+    /<h2 id="first-run-title" class="ui-dialog-title">Olho da <em>Avix<\/em> pelo Mundo<\/h2>\s*<button type="button" class="[^"]*\bui-dialog-close\b[^"]*"[^>]*aria-label="Fechar"[^>]*data-first-run-dismiss[^>]*>/,
   );
   // It closes the way ESC does, through the one dismiss path, so the session
   // flag and focus handling are the same: firstRunLauncherView.test.mjs.

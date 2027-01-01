@@ -38,3 +38,11 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
 - A animação dura 3,35 s e a transição para o painel dura 0,55 s. O Cesium carrega em paralelo. Se demorar, a Terra permanece estática com o status até o aplicativo liberar a tela. Clique ou “Pular” remove a animação. A preferência por movimento reduzido dispensa o zoom e a transição.
 - Validação no Chrome em localhost:4174 com recarga, abertura completa, clique, botão, movimento reduzido e tela de celular. Testes de HTML, idioma, abertura e inicialização do painel executados com o carregador Vue do projeto.
 - Sem novas dependências ou alterações nas camadas, chaves, APIs, README, READMEbase, licença ou créditos.
+
+## 2027-01-01 — Boas-vindas com a Avix
+
+- O pop-up usa a arte enviada pelo David em `public/avix-boas-vindas.webp`. A Avix apresenta o mapa em português do Brasil, com o slogan “Enxergando o melhor do mundo para você.” e exemplos de uso de dados públicos.
+- Os cartões acionam individualmente os controles existentes de voos, radar de chuva, trânsito e notícias. A disponibilidade depende das fontes e da região. “Entrar com a Avix” abre o mapa sem ativar camadas adicionais.
+- A janela mantém a preferência “Não mostrar novamente”, a navegação por teclado e os cliques no globo fora do painel. A entrada respeita a preferência por movimento reduzido. Para rever, abra `/?welcome=1` sem um link de mapa compartilhado.
+- Na intro, um realce azul acompanha as duas íris durante o zoom. O arquivo original do retrato permanece intacto.
+- Testes de abertura, HTML, idioma, painel, atalhos e preferência de exibição. Conferência visual no Chrome em desktop e celular. Nenhuma nova dependência ou mudança em chaves, fornecedores de dados, licença ou créditos.

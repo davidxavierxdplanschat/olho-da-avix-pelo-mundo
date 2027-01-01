@@ -98,6 +98,22 @@ export const FIRST_RUN_MISSIONS = Object.freeze({
   explore: Object.freeze({ kind: 'none' }),
 });
 
+// These shortcuts are local UI actions. News is available in the map
+// independently of the voice command catalog.
+export const AVIX_SHORTCUTS = Object.freeze([
+  { id: 'flights', icon: 'flight', title: 'Veja os voos ao vivo', hint: 'Acompanhe os aviões no mapa.' },
+  { id: 'weather-radar', icon: 'partly_cloudy_day', title: 'Veja o clima', hint: 'Veja onde há chuva e tempestades.' },
+  { id: 'traffic', icon: 'directions_car', title: 'Ative o trânsito', hint: 'Confira o movimento nas ruas.' },
+  { id: 'news', icon: 'newspaper', title: 'Notícias do lugar', hint: 'Saiba o que acontece na região.' },
+]);
+
+function resolveChoice(choice) {
+  if (AVIX_SHORTCUTS.some(({ id }) => id === choice)) {
+    return { kind: 'layer', layerIds: [choice] };
+  }
+  return FIRST_RUN_MISSIONS[choice];
+}
+
 /*
  * STORAGE ACCESS IS LAZY AND GUARDED — NEVER A DEFAULT PARAMETER.
  *
@@ -244,7 +260,7 @@ export async function runFirstRunChoice(
   choice,
   { setLayerEnabled, flyToGlobe },
 ) {
-  const mission = FIRST_RUN_MISSIONS[choice];
+  const mission = resolveChoice(choice);
   if (!mission) return { ok: false, choice };
   if (mission.kind === 'none') return { ok: true, choice };
   // Globe missions: start the pull-out and the layer work together so the
@@ -424,7 +440,7 @@ export function initFirstRunExperience({
 
   const onChoice = async (choice) => {
     if (busy || closing) return;
-    if (!FIRST_RUN_MISSIONS[choice]) return;
+    if (!resolveChoice(choice)) return;
     stickyStatus = false;
     setBusy(true, choice);
     let outcome = null;
@@ -451,10 +467,11 @@ export function initFirstRunExperience({
       Array.isArray(failed) && failed.length ? ` (${failed.join(', ')})` : '';
     stickyStatus = true;
     present({
-      status: t(
-        'Could not open that mission{detail}. Retry or explore manually.',
-        { detail },
-      ),
+      status: AVIX_SHORTCUTS.some(({ id }) => id === choice)
+        ? 'Não foi possível abrir agora. Tente de novo ou entre com a Avix.'
+        : t('Could not open that mission{detail}. Retry or explore manually.', {
+            detail,
+          }),
     });
     setBusy(false);
   };

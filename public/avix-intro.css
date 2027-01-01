@@ -23,14 +23,14 @@
   user-select: none;
 }
 
-#avix-portrait, #avix-earth {
+#avix-face, #avix-earth {
   position: absolute;
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
 }
 
-#avix-portrait {
+#avix-face {
   width: 100vmin;
   mask-image: linear-gradient(90deg, transparent, black 13% 87%, transparent);
 }
@@ -70,11 +70,11 @@
   pointer-events: none;
 }
 #avix-intro.avix-waiting + .loader-content h2 { display: none; }
-#avix-intro.avix-waiting #avix-portrait { display: none; }
+#avix-intro.avix-waiting #avix-face { display: none; }
 #loading-screen.hidden #avix-intro.avix-waiting ~ .loader-content { visibility: hidden; }
 
 @media (orientation: portrait) {
-  #avix-portrait {
+  #avix-face {
     mask-image: linear-gradient(transparent, black 9% 87%, transparent);
   }
 }
@@ -83,4 +83,20 @@
   #avix-intro { display: none; }
   #loading-screen { transition: none; }
   #loading-screen .loader-status { animation: none; }
+}
+
+#avix-portrait {
+  display: block;
+  width: 100%;
+}
+
+/* Realce localizado das duas íris, na escala do retrato original. */
+#avix-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 1.9% 1.35% at 38.7% 40.35%, transparent 24%, #008ad4ad 58%, transparent 100%),
+    radial-gradient(ellipse 1.9% 1.35% at 53.8% 36.25%, transparent 24%, #008ad4ad 58%, transparent 100%);
+  mix-blend-mode: screen;
 }

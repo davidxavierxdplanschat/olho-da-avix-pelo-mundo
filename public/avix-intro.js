@@ -10,6 +10,6 @@
     setTimeout(function () { intro.remove(); }, 650);
   }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var timer = setTimeout(close, reduced ? 900 : 3400);
+  var timer = setTimeout(close, reduced ? 900 : 4300);
   intro.addEventListener('click', function () { clearTimeout(timer); close(); });
 })();

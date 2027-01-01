@@ -23,3 +23,10 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
 - Título da página e tela de carregamento com a identidade Olho da Avix pelo Mundo (XD Plans).
 - Arquivos novos: `public/avix-intro.css`, `public/avix-intro.js`, `public/avix-logo.svg`; `index.html` apenas ganhou os links da introdução e a nova identidade na tela inicial. Nenhuma chave/API foi alterada.
 - Créditos e licença do projeto original (God's Eye View, Bilawal Sidhu/Halfpixel, MIT) preservados; README, READMEbase e LICENSE intactos.
+
+## 2027-01-01 — Correção da introdução: Avix inteira
+
+- A primeira introdução usava um desenho simplificado de um olho só; o David corrigiu: tem de aparecer a Avix inteira, a personagem já aprovada (cabelo vermelho longo, uniforme vermelho XD).
+- Novo asset `public/avix-personagem.svg` com a imagem real da personagem embutida e leve (720×720), sem dependência externa.
+- Animação refeita: a Avix aparece inteira, a câmera amplia suavemente até o olho dela, a Terra surge na pupila e cresce, o logotipo entra e o painel abre (~4,2s; clique ou "Pular" encerra; `prefers-reduced-motion` respeitado).
+- Arquivos alterados: `index.html`, `public/avix-intro.css`, `public/avix-intro.js`, `public/avix-personagem.svg` (novo) e este registro. Nenhuma chave/API alterada; créditos e licença originais preservados.

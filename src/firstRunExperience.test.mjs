@@ -45,20 +45,20 @@ test('a fresh session receives the launcher, and keeps receiving it', () => {
   assert.equal(shouldShowFirstRun(returning), true);
 });
 
-test('dismissal is session-scoped; only the checkbox suppresses durably', () => {
+test('a reload ignores previous dismissal in the same tab', () => {
   const session = memoryStorage(FIRST_RUN_SESSION_KEY);
   const storage = memoryStorage(FIRST_RUN_STORAGE_KEY);
 
   rememberFirstRunSessionDismissed(session);
   assert.equal(session.read(), 'dismissed');
-  // Gone for THIS session...
+  // A reload in this session...
   assert.equal(
     shouldShowFirstRun({
       storage,
       sessionStorageRef: session,
       location: { search: '' },
     }),
-    false,
+    true,
   );
   // ...and back in the next one, because sessionStorage did not survive it.
   assert.equal(
@@ -127,19 +127,19 @@ test('welcome params work in both directions and outrank both suppressions', () 
     shouldShowFirstRun({ ...fresh(), location: { search: '?welcome=0' } }),
     false,
   );
-  // A share link outranks everything, including the replay hatch.
+  // Restored URLs keep the replay option.
   assert.equal(
     shouldShowFirstRun({
       hasShareState: true,
       ...fresh(),
       location: { search: '?welcome=1' },
     }),
-    false,
+    true,
   );
 });
 
-test('a share link never sees the launcher — its author already chose the view', () => {
-  assert.equal(shouldShowFirstRun({ hasShareState: true, ...fresh() }), false);
+test('a restored view still receives the welcome', () => {
+  assert.equal(shouldShowFirstRun({ hasShareState: true, ...fresh() }), true);
 });
 
 test('privacy-restricted storage fails open and every write stays best-effort', () => {
@@ -734,16 +734,8 @@ test('markup, startup ordering and accessibility remain pinned', async () => {
   assert.match(html, /data-first-run-choice="explore"/);
   assert.doesNotMatch(html, /data-first-run-next/);
   assert.doesNotMatch(html, /data-first-run-mode="analyst"/);
-  assert.ok(
-    html.includes(
-      '<h2 id="first-run-title" class="ui-dialog-title">Olho da <em>Avix</em> pelo Mundo</h2>',
-    ),
-    'the 1-screen welcome headline uses the unified brand tagline',
-  );
-  assert.ok(
-    html.includes('YOUR WINDOW TO THE WORLD'),
-    'SceneChromeView uses the unified brand tagline',
-  );
+  assert.match(html, /id="first-run-title"[^>]*><img src="\/avix-logo-3d.webp" alt="Olho da Avix pelo Mundo"/);
+  assert.match(html, /id="title-wordmark"[^>]*>Olho da Avix pelo Mundo/);
   assert.match(html, /id="first-run-description">[^<]*imagens das ruas[^<]*dados públicos e reais/);
   assert.match(html, /Enxergando o melhor do mundo para você/);
   assert.match(
@@ -867,7 +859,7 @@ test('the card closes without a keyboard: its header has the shared close button
   // The shared dialog header: the title, then the close button.
   assert.match(
     header,
-    /<h2 id="first-run-title" class="ui-dialog-title">Olho da <em>Avix<\/em> pelo Mundo<\/h2>\s*<button type="button" class="[^"]*\bui-dialog-close\b[^"]*"[^>]*aria-label="Fechar"[^>]*data-first-run-dismiss[^>]*>/,
+    /<h2 id="first-run-title" class="ui-dialog-title"><img [^>]*alt="Olho da Avix pelo Mundo"[^>]*><\/h2>\s*<button type="button" class="[^"]*\bui-dialog-close\b[^"]*"[^>]*aria-label="Fechar"[^>]*data-first-run-dismiss[^>]*>/,
   );
   // It closes the way ESC does, through the one dismiss path, so the session
   // flag and focus handling are the same: firstRunLauncherView.test.mjs.

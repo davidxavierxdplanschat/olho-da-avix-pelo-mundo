@@ -127,6 +127,21 @@
 }
 
 /* Ember: warm black and amber, square and mechanical. */
+:root[data-theme='avix-red'] {
+  --color-background-rgb: 6 7 14;
+  --color-surface-rgb: 17 15 23;
+  --color-surface-raised-rgb: 34 27 36;
+  --color-surface-recessed-rgb: 8 7 14;
+  --color-surface-blue-rgb: 23 10 17;
+  --color-surface-overlay-rgb: 57 27 37;
+  --color-accent-rgb: 255 65 78;
+  --color-accent-bright-rgb: 255 109 118;
+  --color-accent-mid-rgb: 237 58 72;
+  --color-accent-deep-rgb: 98 22 36;
+  --color-accent-muted-rgb: 193 51 66;
+  --color-accent-pale-rgb: 255 165 170;
+}
+
 :root[data-theme='ember'] {
   --color-background-rgb: 12 8 5;
   --color-surface-rgb: 20 13 8;

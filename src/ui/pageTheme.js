@@ -8,6 +8,7 @@
 
 /** Every theme but the page's own look, which has no name. */
 export const PAGE_THEMES = Object.freeze([
+  'avix-red',
   'slate',
   'graphite',
   'ember',
@@ -16,6 +17,7 @@ export const PAGE_THEMES = Object.freeze([
 
 /** Each theme's name, its own in every language. */
 export const PAGE_THEME_NAMES = Object.freeze({
+  'avix-red': 'Avix-Red',
   slate: 'Slate',
   graphite: 'Graphite',
   ember: 'Ember',
@@ -42,8 +44,7 @@ export function setPageTheme(name) {
   const theme = known(name);
   show(theme);
   try {
-    if (theme) globalThis.localStorage?.setItem(STORAGE_KEY, theme);
-    else globalThis.localStorage?.removeItem(STORAGE_KEY);
+    globalThis.localStorage?.setItem(STORAGE_KEY, theme || 'classic');
   } catch {
     // Without storage the choice lasts as long as the page.
   }
@@ -71,5 +72,8 @@ function kept() {
 const asked = new URLSearchParams(globalThis.location?.search ?? '').get(
   'theme',
 );
-const first = known(asked) || known(kept());
-if (first) show(first);
+const saved = kept();
+const selected = [asked, saved].find(
+  (name) => name === 'classic' || known(name),
+);
+show(known(selected ?? 'avix-red'));

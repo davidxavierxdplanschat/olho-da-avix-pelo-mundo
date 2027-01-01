@@ -106,14 +106,17 @@ test('the card is hidden until initialized, then reveals the 1-screen Avix welco
   assert.equal(list.dataset.scrollable, 'true');
   assert.equal(root.querySelector('[data-first-run-status]').textContent, '');
   assert.equal(
-    root.querySelector('#first-run-title').textContent,
+    root.querySelector('#first-run-title img').alt,
     'Olho da Avix pelo Mundo',
   );
   // Auto-reveal focuses the dialog container itself rather than the primary
   // button so no unsolicited keyboard focus ring flashes on first paint.
   assert.ok(document.activeElement === root);
 
-  assert.equal(root.querySelector('.first-run-hero').getAttribute('role'), 'img');
+  assert.equal(
+    root.querySelector('.first-run-hero').getAttribute('role'),
+    'img',
+  );
   assert.equal(root.querySelector('[data-first-run-mode="god"]'), null);
   assert.equal(root.querySelector('[data-first-run-mode="analyst"]'), null);
   assert.equal(root.querySelector('.first-run-dots'), null);
@@ -126,7 +129,12 @@ test('the card is hidden until initialized, then reveals the 1-screen Avix welco
     [...root.querySelectorAll('.first-run-tips .first-run-tip strong')].map(
       (node) => node.textContent,
     ),
-    ['Veja os voos ao vivo', 'Veja o clima', 'Ative o trânsito', 'Notícias do lugar'],
+    [
+      'Veja os voos ao vivo',
+      'Veja o clima',
+      'Ative o trânsito',
+      'Notícias do lugar',
+    ],
   );
 
   // Single-click CTA launches Avix directly.
@@ -139,7 +147,7 @@ test('the card is hidden until initialized, then reveals the 1-screen Avix welco
   ]);
 });
 
-test('a single click or Enter launches Avix and dismisses for the session', async (t) => {
+test('a single click or Enter launches Avix and dismisses the current welcome', async (t) => {
   const { root, sessionStorageRef } = await launch(t);
   const enter = root.querySelector('[data-first-run-primary]');
   const repeated = new KeyboardEvent('keydown', {
@@ -272,13 +280,81 @@ test('ESC closes the card, returns focus, and removes it without a transition', 
 for (const layer of ['flights', 'weather-radar', 'traffic', 'news']) {
   test(`the ${layer} shortcut enables only its own layer`, async (t) => {
     const calls = [];
+    const stops = [];
     const { root } = await launch(t, {
+      styleManager: {
+        runImmediateLocationNavigation: (navigate) => navigate(),
+        applyCameraState: (stop) => {
+          stops.push(stop);
+          return { done: Promise.resolve('complete') };
+        },
+      },
       dataManager: { setEnabled: (...args) => calls.push(args) },
     });
-    assert.deepEqual(calls, []);
     root.querySelector(`[data-first-run-choice="${layer}"]`).click();
+    await nextTick();
+    assert.deepEqual(calls, []);
+    assert.deepEqual(stops, []);
+    const inputs = root.querySelectorAll('#avix-places input');
+    assert.equal(inputs.length, layer === 'flights' ? 2 : 1);
+    for (const input of inputs) {
+      input.value = input.name === 'origin' ? 'Sao Paulo' : 'Recife';
+      input.dispatchEvent(new Event('input'));
+    }
+    root
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { cancelable: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(calls, [[layer, true, { origin: 'user' }]]);
+    assert.deepEqual(
+      stops.map((stop) => stop.lat),
+      layer === 'flights' ? [-23.557, -8.074] : [-8.074],
+    );
     assert.equal(root.classList.contains('visible'), false);
   });
 }
+
+test('an unknown place leaves the form open without enabling layers', async (t) => {
+  const calls = [];
+  const { root } = await launch(t, {
+    styleManager: { placeSearch: { geocode: async () => ({ place: null }) } },
+    dataManager: { setEnabled: (...args) => calls.push(args) },
+  });
+  root.querySelector('[data-first-run-choice="news"]').click();
+  await nextTick();
+  const input = root.querySelector('#avix-places input');
+  input.value = 'Lugar inexistente';
+  input.dispatchEvent(new Event('input'));
+  root
+    .querySelector('form')
+    .dispatchEvent(new Event('submit', { cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(calls, []);
+  assert.match(
+    root.querySelector('[data-first-run-status]').textContent,
+    /Não encontrei/,
+  );
+  assert.equal(root.classList.contains('visible'), true);
+});
+
+test('a pending feed does not keep the map covered', async (t) => {
+  const feed = Promise.withResolvers();
+  const { root } = await launch(t, {
+    styleManager: {
+      runImmediateLocationNavigation: (navigate) => navigate(),
+      applyCameraState: () => ({ done: Promise.resolve('complete') }),
+    },
+    dataManager: { setEnabled: () => feed.promise },
+  });
+  root.querySelector('[data-first-run-choice="weather-radar"]').click();
+  await nextTick();
+  const input = root.querySelector('#avix-places input');
+  input.value = 'Salvador';
+  input.dispatchEvent(new Event('input'));
+  root
+    .querySelector('form')
+    .dispatchEvent(new Event('submit', { cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(root.classList.contains('visible'), false);
+  feed.resolve(true);
+});

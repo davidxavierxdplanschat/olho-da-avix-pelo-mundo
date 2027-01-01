@@ -6,21 +6,9 @@ import { createSurfaceKeyboard } from './ui/surfaceKeyboard.js';
 // would spend optional API quotas, surprise returning operators, and fight share
 // links. A new visitor instead gets one compact, explicit choice after startup.
 //
-// SHOW POLICY. The launcher is NOT one-shot. A new operator needs the map
-// explained more than once, so it returns every fresh browser session until
-// they say otherwise:
-//
-//   - a share link never sees it — its author already chose the experience;
-//   - `?welcome=0` suppresses, `?welcome=1` replays (it outranks BOTH the
-//     session flag and the durable one, so support can always demo it);
-//   - ticking "Don't show this again" writes the DURABLE suppression — that
-//     tick is the only thing that stops it coming back;
-//   - any other close (a mission, Explore manually, ESC) writes only the
-//     SESSION flag, so it stays gone for this tab and returns next session.
-//
-// Choosing a mission is deliberately NOT durable suppression: picking a mission
-// is enthusiasm, not "never show me this again".
-
+// SHOW POLICY. Closing only affects the current document. A restored URL and the
+// legacy session marker must not hide the next welcome.
+import { resolveDestinations, visitDestinations } from './avixDestinations.js';
 import { t, msg } from './i18n/index.js';
 import { exclusiveSurfaceActive } from './exclusiveSurfaces.js';
 import { useFirstRunStore } from './ui/stores/firstRun.js';
@@ -31,7 +19,7 @@ const initializedLaunchers = new WeakSet();
 
 /** Durable suppression. Written ONLY by the "Don't show this again" checkbox. */
 export const FIRST_RUN_STORAGE_KEY = 'gev:first-run-mission:v1';
-/** Per-session dismissal. Written by every close path; scoped to sessionStorage. */
+/** Legacy dismissal marker, retained for integrations that observe a close. */
 export const FIRST_RUN_SESSION_KEY = 'gev:first-run-mission-session:v1';
 
 /*
@@ -101,10 +89,30 @@ export const FIRST_RUN_MISSIONS = Object.freeze({
 // These shortcuts are local UI actions. News is available in the map
 // independently of the voice command catalog.
 export const AVIX_SHORTCUTS = Object.freeze([
-  { id: 'flights', icon: 'flight', title: 'Veja os voos ao vivo', hint: 'Acompanhe os aviões no mapa.' },
-  { id: 'weather-radar', icon: 'partly_cloudy_day', title: 'Veja o clima', hint: 'Veja onde há chuva e tempestades.' },
-  { id: 'traffic', icon: 'directions_car', title: 'Ative o trânsito', hint: 'Confira o movimento nas ruas.' },
-  { id: 'news', icon: 'newspaper', title: 'Notícias do lugar', hint: 'Saiba o que acontece na região.' },
+  {
+    id: 'flights',
+    icon: 'flight',
+    title: 'Veja os voos ao vivo',
+    hint: 'Acompanhe os aviões no mapa.',
+  },
+  {
+    id: 'weather-radar',
+    icon: 'partly_cloudy_day',
+    title: 'Veja o clima',
+    hint: 'Veja onde há chuva e tempestades.',
+  },
+  {
+    id: 'traffic',
+    icon: 'directions_car',
+    title: 'Ative o trânsito',
+    hint: 'Confira o movimento nas ruas.',
+  },
+  {
+    id: 'news',
+    icon: 'newspaper',
+    title: 'Notícias do lugar',
+    hint: 'Saiba o que acontece na região.',
+  },
 ]);
 
 function resolveChoice(choice) {
@@ -190,34 +198,21 @@ function removeStored(kind, injected, key) {
 /**
  * Decide whether the launcher belongs in this page load.
  * @param {object} input
- * @param {boolean} [input.hasShareState]
  * @param {{getItem: Function}|null} [input.storage] Durable (localStorage).
- * @param {{getItem: Function}|null} [input.sessionStorageRef] Per-session.
  * @param {{search?: string}|null} [input.location]
  * @returns {boolean}
  */
 export function shouldShowFirstRun({
-  hasShareState = false,
   storage,
-  sessionStorageRef,
   location = globalThis.location,
 } = {}) {
-  if (hasShareState) return false;
   const params = new URLSearchParams(location?.search || '');
   if (params.get('welcome') === '0') return false;
   // An embedded globe never shows the welcome launcher.
   if (params.get('embed') === '1' || globalThis.GEV_EMBED_INLINE === true)
     return false;
-  // The demo/support escape hatch outranks both suppressions on purpose.
   if (params.get('welcome') === '1') return true;
-  if (readStored('local', storage, FIRST_RUN_STORAGE_KEY) === 'suppressed')
-    return false;
-  if (
-    readStored('session', sessionStorageRef, FIRST_RUN_SESSION_KEY) ===
-    'dismissed'
-  )
-    return false;
-  return true;
+  return readStored('local', storage, FIRST_RUN_STORAGE_KEY) !== 'suppressed';
 }
 
 /**
@@ -339,16 +334,18 @@ export function initFirstRunExperience({
 
   if (
     !shouldShowFirstRun({
-      hasShareState: styleManager?.hasShareState,
       storage,
-      sessionStorageRef,
       location,
     })
   ) {
     present({ removed: true });
     return null;
   }
-  present({});
+  const lookup = new AbortController();
+  present({
+    suppressed:
+      readStored('local', storage, FIRST_RUN_STORAGE_KEY) === 'suppressed',
+  });
 
   // An error or refused save stays on the status line until the next choice.
   let stickyStatus = false;
@@ -404,6 +401,7 @@ export function initFirstRunExperience({
   const dismiss = ({ restoreFocus = true } = {}) => {
     if (closing) return;
     closing = true;
+    lookup.abort();
     rememberFirstRunSessionDismissed(sessionStorageRef);
     present({ visible: false, closing: true });
     root.removeEventListener('keydown', onRootKeyDown);
@@ -438,21 +436,53 @@ export function initFirstRunExperience({
     present(patch);
   };
 
-  const onChoice = async (choice) => {
+  const onChoice = async (choice, fields) => {
     if (busy || closing) return;
     if (!resolveChoice(choice)) return;
     stickyStatus = false;
     setBusy(true, choice);
     let outcome = null;
+    const shortcut = AVIX_SHORTCUTS.find(({ id }) => id === choice);
+    const generation = styleManager._navigationGeneration;
+    const interrupted = () => generation !== styleManager._navigationGeneration;
+    const fail = (status) => {
+      stickyStatus = true;
+      present({ status });
+      setBusy(false);
+    };
     try {
-      outcome = await runFirstRunChoice(choice, {
+      if (shortcut) {
+        present({ status: 'Localizando no mapa…' });
+        const result = await resolveDestinations(
+          choice,
+          fields,
+          styleManager.placeSearch,
+          lookup.signal,
+        );
+        if (closing) return;
+        if (result.error) return fail(result.error);
+        if (interrupted()) return fail('O mapa mudou. Tente novamente.');
+        if (!visitDestinations(styleManager, result.stops)) {
+          return fail('Não foi possível mover o mapa. Tente novamente.');
+        }
+      }
+      const pending = runFirstRunChoice(choice, {
         // `origin: 'user'` on purpose: a mission tile is a real person choosing
         // these layers, so it persists exactly as clicking those rows would.
         setLayerEnabled: (layerId) =>
           dataManager.setEnabled(layerId, true, { origin: 'user' }),
         flyToGlobe: () => styleManager.resetToGlobeView(),
       });
+      // The map is already moving. A slow feed must not keep it covered.
+      if (shortcut) dismiss();
+      outcome = await pending;
+      if (shortcut && !outcome.ok) {
+        styleManager._showToast?.(
+          'Não foi possível carregar os dados agora. Tente novamente em Camadas.',
+        );
+      }
     } catch (error) {
+      if (closing) return;
       // A thrown mission is a real defect worth seeing in a bug report; the
       // ordinary "could not enable" path returns ok:false and stays quiet.
       console.warn('[First run] Mission launch failed:', error);
@@ -467,7 +497,7 @@ export function initFirstRunExperience({
       Array.isArray(failed) && failed.length ? ` (${failed.join(', ')})` : '';
     stickyStatus = true;
     present({
-      status: AVIX_SHORTCUTS.some(({ id }) => id === choice)
+      status: shortcut
         ? 'Não foi possível abrir agora. Tente de novo ou entre com a Avix.'
         : t('Could not open that mission{detail}. Retry or explore manually.', {
             detail,
@@ -478,7 +508,10 @@ export function initFirstRunExperience({
 
   /** @returns {boolean} Whether the tick may stay as the visitor set it. */
   const onSuppressChange = (wanted) => {
-    if (setFirstRunSuppressed(Boolean(wanted), storage)) return true;
+    if (setFirstRunSuppressed(Boolean(wanted), storage)) {
+      present({ suppressed: Boolean(wanted) });
+      return true;
+    }
     // The write is best-effort; the TICK is not. A box left checked after a
     // refused write tells the visitor "never again" about a launcher that is
     // already guaranteed to come back next session. The view puts the box back
@@ -507,7 +540,10 @@ export function initFirstRunExperience({
   });
 
   store.connect({
-    choose: (choice) => void onChoice(choice),
+    choose: (choice, fields) => void onChoice(choice, fields),
+    clearStatus: () => {
+      if (!busy) present({ status: '' });
+    },
     // The same dismissal as ESC, for screens without a keyboard.
     dismiss: () => dismiss(),
     suppress: onSuppressChange,
@@ -529,7 +565,7 @@ export function initFirstRunExperience({
 
   // When auto-revealed, focus sits on the dialog root (`tabindex="-1"`) so the
   // primary CTA does not draw an unsolicited keyboard focus ring on first paint.
-  // Pressing Enter while the dialog itself holds focus still launches Keyhole.
+  // Enter on the dialog root opens the map or submits the active form.
   const onRootKeyDown = (event) => {
     if (
       event.key !== 'Enter' ||
@@ -542,7 +578,9 @@ export function initFirstRunExperience({
       return;
     if (event.target !== root || closing || busy || !isTopmost()) return;
     event.preventDefault();
-    void onChoice('explore');
+    const form = root.querySelector('#avix-places');
+    if (form) form.requestSubmit();
+    else void onChoice('explore');
   };
   root.addEventListener('keydown', onRootKeyDown);
 
@@ -640,6 +678,7 @@ export function initFirstRunExperience({
   // Teardown is not a user dismissal and must not change the show preference.
   const destroy = () => {
     closing = true;
+    lookup.abort();
     root.removeEventListener('keydown', onRootKeyDown);
     keyboard.destroy();
     globalThis.removeEventListener?.('resize', onViewportResize);

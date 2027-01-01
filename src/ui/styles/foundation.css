@@ -1032,22 +1032,17 @@ body.cockpit-mode #cockpit-cloud-effects.active {
   transition: var(--transition-smooth);
 }
 
-/* The themes' corners and fonts; their colours are in tokens.css and
-   map-cards.css. */
-:root[data-theme='ember'] {
-  --corner-scale: 0.1;
-  --font-sans: var(--font-mono);
-}
-:root[data-theme='orchid'] {
-  --corner-scale: 1.4;
-  --font-mono: var(--font-sans);
-}
-:root[data-theme='slate'] {
-  --corner-scale: 0.5;
+/* Keep the home action within the top rail on both desktop and mobile. */
+#title-bar button.title-logo.brand-logo {
+  width: min(22vw, 216px);
+  aspect-ratio: 3;
+  filter: drop-shadow(0 2px 4px var(--bg-dark));
 }
 
-:root[data-theme='graphite'] {
-  --corner-scale: 0.25;
-  --font-mono: var(--font-sans);
-  --accent-glow: transparent;
+@media (min-width: 721px) {
+  #title-bar { top: 16px; }
+}
+
+@media (max-width: 720px) {
+  #title-bar button.title-logo.brand-logo { width: min(36vw, 150px); }
 }

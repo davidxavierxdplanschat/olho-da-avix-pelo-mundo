@@ -47,9 +47,10 @@ let pages = 0;
 test('a link sets the page theme, and only one there is', async (t) => {
   for (const [search, theme] of [
     ['?theme=ember', 'ember'],
-    ['', undefined],
-    ['?theme=', undefined],
-    ['?theme=nothing', undefined],
+    ['', 'avix-red'],
+    ['?theme=', 'avix-red'],
+    ['?theme=nothing', 'avix-red'],
+    ['?theme=classic', undefined],
   ]) {
     const page = await pageAt(search);
     t.after(page.restore);
@@ -72,8 +73,11 @@ test('a choice shows at once and is kept for the next visit', async (t) => {
   assert.equal(next.dataset.theme, 'slate');
   next.setPageTheme('');
   assert.equal(next.dataset.theme, undefined);
-  assert.deepEqual(next.kept, {});
+  assert.deepEqual(next.kept, { 'gev:theme:v1': 'classic' });
   next.restore();
+  const classic = await pageAt('', next.kept);
+  t.after(classic.restore);
+  assert.equal(classic.dataset.theme, undefined);
 });
 
 test('a link wins over the kept theme, until a choice drops it', async (t) => {
@@ -94,17 +98,28 @@ test('the theme is set before the globe reads its look', () => {
   assert.equal(first, "import './ui/pageTheme.js';");
 });
 
-test('every theme has its colors, its globe cards and its corners', () => {
+test('themes change only colors on the page and globe cards', () => {
   const themes = (file) =>
     [
       ...read(`./styles/${file}.css`).matchAll(
-        /^:root\[data-theme='(\w+)'\]/gm,
+        /^:root\[data-theme='([\w-]+)'\]/gm,
       ),
     ].map(([, name]) => name);
   const names = themes('tokens');
   assert.deepEqual([...names].sort(), [...PAGE_THEMES].sort());
   assert.deepEqual(themes('map-cards'), names);
-  assert.deepEqual(themes('foundation'), names);
+  assert.deepEqual(themes('foundation'), []);
+  for (const file of ['tokens', 'map-cards']) {
+    const overrides = read(`./styles/${file}.css`)
+      .split(':root[data-theme=')
+      .slice(1);
+    for (const block of overrides) {
+      assert.doesNotMatch(
+        block.split('}')[0],
+        /--[\w-]*(font|radius|corner-scale):/,
+      );
+    }
+  }
 });
 
 test('a theme can change every corner of 5px or more', () => {

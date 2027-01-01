@@ -45,6 +45,18 @@
   --map-fixed-font: JetBrains Mono, monospace;
 }
 
+:root[data-theme='avix-red'] {
+  --map-card-rgb: 17 13 22;
+  --map-card-selected-rgb: 46 15 25;
+  --map-line-rgb: 255 191 196;
+  --map-leader-rgb: 255 136 143;
+  --map-accent-rgb: 255 99 111;
+  --map-mark-rgb: 255 65 78;
+  --map-glass-rgb: 21 11 20;
+  --map-bracket-rgb: 255 65 78;
+  --map-bracket-text-rgb: 255 222 226;
+}
+
 :root[data-theme='ember'] {
   --map-card-rgb: 24 14 6;
   --map-card-selected-rgb: 32 19 8;
@@ -62,10 +74,6 @@
   --map-glass-small-rgb: 244 214 180;
   --map-bracket-rgb: 255 159 67;
   --map-bracket-text-rgb: 255 226 190;
-  --map-card-radius: 0px;
-  --map-label-radius: 0px;
-  --map-news-font:
-    'JetBrains Mono', 'Noto Sans Arabic', 'Noto Sans Hebrew', monospace;
 }
 
 :root[data-theme='orchid'] {
@@ -85,9 +93,6 @@
   --map-glass-small-rgb: 220 204 248;
   --map-bracket-rgb: 196 140 255;
   --map-bracket-text-rgb: 236 220 255;
-  --map-card-radius: 10px;
-  --map-label-radius: 7px;
-  --map-font: Inter, 'Noto Sans Arabic', 'Noto Sans Hebrew', sans-serif;
 }
 
 :root[data-theme='slate'] {
@@ -107,7 +112,6 @@
   --map-glass-small-rgb: 206 218 230;
   --map-bracket-rgb: 255 184 107;
   --map-bracket-text-rgb: 244 236 226;
-  --map-card-radius: 3px;
 }
 
 :root[data-theme='graphite'] {
@@ -127,7 +131,4 @@
   --map-glass-small-rgb: 211 216 222;
   --map-bracket-rgb: 171 179 191;
   --map-bracket-text-rgb: 236 239 243;
-  --map-card-radius: 2px;
-  --map-label-radius: 1px;
-  --map-font: Inter, 'Noto Sans Arabic', 'Noto Sans Hebrew', sans-serif;
 }

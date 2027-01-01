@@ -155,20 +155,13 @@ function onToastLeave(kind, event) {
     <h1 aria-labelledby="title-wordmark"
       ><UiButton
         class="title-logo brand-logo"
-        data-logo-gaze
-        data-logo-src="/logo.svg"
         :aria-label="t('Back to live at the starting view')"
         :title="t('Back to live at the starting view')"
         @click="globeActions.act('home')"
-        ><img src="/logo.svg" alt=""
+        ><img src="/avix-logo-3d.webp" alt=""
       /></UiButton>
-      <span id="title-wordmark" translate="no"
-        >GOD'S EYE <span class="title-accent">VIEW</span></span
-      ></h1
-    >
-    <p class="subtitle scene-text-holdout">{{
-      t('YOUR WINDOW TO THE WORLD')
-    }}</p>
+      <span id="title-wordmark" hidden translate="no">Olho da Avix pelo Mundo</span>
+    </h1>
     <div
       v-if="fps"
       class="frame-rate-readout scene-text-holdout"

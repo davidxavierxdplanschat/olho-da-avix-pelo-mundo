@@ -46,3 +46,12 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
 - A janela mantém a preferência “Não mostrar novamente”, a navegação por teclado e os cliques no globo fora do painel. A entrada respeita a preferência por movimento reduzido. Para rever, abra `/?welcome=1` sem um link de mapa compartilhado.
 - Na intro, um realce azul acompanha as duas íris durante o zoom. O arquivo original do retrato permanece intacto.
 - Testes de abertura, HTML, idioma, painel, atalhos e preferência de exibição. Conferência visual no Chrome em desktop e celular. Nenhuma nova dependência ou mudança em chaves, fornecedores de dados, licença ou créditos.
+
+## 2027-01-01 — Avix-Red, novo logo e busca nos cartões
+
+- Avix-Red é o padrão para quem ainda não escolheu uma paleta. Os seletores e destaques do mapa ficam vermelhos. Clássico, Slate, Graphite, Ember e Orchid continuam disponíveis. A escolha fica salva, inclusive Clássico. Trocar a paleta não muda fontes, cantos ou layout.
+- O novo logo 3D em `public/avix-logo-3d.webp` combina o olho azul com a Terra no “O” de “Mundo”. O mesmo arquivo transparente aparece nas boas-vindas e no botão de retorno à vista inicial.
+- A janela volta a cada recarga, inclusive quando o endereço restaura uma vista. Apenas “Não mostrar novamente” grava a preferência de ocultar. Permanecem os modos especiais de incorporação, `?welcome=0` e `?welcome=1`. Este último permite desmarcar a preferência.
+- Clima, trânsito e notícias perguntam o lugar antes de ativar a camada e mover a câmera. Voos pede origem e destino, visita as duas cidades e mostra os aviões da região, sem filtrar por rota. Com movimento reduzido, a câmera vai direto ao destino.
+- A busca usa o catálogo de cidades Natural Earth do projeto para nomes únicos e os provedores já configurados para outros lugares. O carregamento das camadas acontece em paralelo com a navegação.
+- Conferência no Chrome em desktop e celular, testes de tema, navegação, abertura, preferências e formulários. Nenhuma chave, serviço, licença ou crédito foi alterado.

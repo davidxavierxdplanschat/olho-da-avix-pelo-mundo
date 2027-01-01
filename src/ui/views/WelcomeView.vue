@@ -1,7 +1,7 @@
 <script setup>
 import { AVIX_SHORTCUTS } from '../../firstRunExperience.js';
 import { storeToRefs } from 'pinia';
-import { onBeforeUnmount, onMounted } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import UiButton from '../kit/UiButton.vue';
 import UiCheckbox from '../kit/UiCheckbox.vue';
 import UiDialogHeader from '../kit/UiDialogHeader.vue';
@@ -31,10 +31,35 @@ const { launcher, controls } = storeToRefs(useFirstRunStore());
 const suppressBoxAttrs = { 'data-first-run-suppress': '' };
 const closeAttrs = { 'data-first-run-dismiss': '' };
 
-function onPrimary(event, choice = 'explore') {
+const selected = ref(null);
+const city = ref('');
+const origin = ref('');
+const questions = {
+  flights: 'De onde para onde?',
+  'weather-radar': 'Onde você quer ver o clima?',
+  traffic: 'Em qual cidade quer ver o trânsito?',
+  news: 'De qual lugar quer ver notícias?',
+};
+
+async function selectCard(item) {
+  if (launcher.value?.busy === 'true') return;
+  const previous = selected.value;
+  selected.value = item;
+  controls.value?.clearStatus();
+  await nextTick();
+  controls.value?.refreshLayout();
+  const focus = item ? '#avix-places input' : `[data-first-run-choice="${previous.id}"]`;
+  document.querySelector(focus)?.focus();
+}
+
+function submitPlaces() {
+  controls.value?.choose(selected.value.id, { city: city.value, origin: origin.value });
+}
+
+function onPrimary(event) {
   if (launcher.value?.busy === 'true' || launcher.value?.closing) return;
   if (event?.detail > 1) return;
-  controls.value?.choose(choice);
+  if (!selected.value) controls.value?.choose('explore');
 }
 
 function onPrimaryKeydown(event) {
@@ -49,10 +74,6 @@ function onSuppress(event) {
 </script>
 
 <template>
-  <!-- Compact, non-modal first launch for open-source Core. Live feeds are not
-       auto-enabled until the visitor asks; shared links skip this surface
-       entirely. It returns every session until "Don't show this again" is
-       ticked — see src/firstRunExperience.js for the full show policy. -->
   <!-- Tints the globe behind the card; click-through, so the card stays non-modal. -->
   <div v-if="!launcher?.removed && launcher?.shown" class="first-run-backdrop" :class="{ visible: launcher?.visible }" aria-hidden="true"></div>
   <aside
@@ -75,11 +96,22 @@ function onSuppress(event) {
       close-label="Fechar"
       :close-attrs="closeAttrs"
       @close="controls?.dismiss()"
-    >Olho da <em>Avix</em> pelo Mundo</UiDialogHeader>
+    ><img src="/avix-logo-3d.webp" alt="Olho da Avix pelo Mundo" /></UiDialogHeader>
     <div class="first-run-choices ui-scroll" :data-scrollable="launcher?.scrollable ?? undefined">
-      <p class="avix-slogan">Enxergando o melhor do mundo para você.</p>
-      <p id="first-run-description">Olá, eu sou a Avix! Escolha um lugar no mapa para ver imagens das ruas e acompanhar tempestades. Use dados públicos e reais para planejar seu dia e suas viagens.</p>
-      <div class="first-run-tips">
+      <p v-if="!selected" class="avix-slogan">Enxergando o melhor do mundo para você.</p>
+      <p v-if="!selected" id="first-run-description">Olá, eu sou a Avix! Escolha um lugar no mapa para ver imagens das ruas e acompanhar tempestades. Use dados públicos e reais para planejar seu dia e suas viagens.</p>
+      <form v-if="selected" id="avix-places" @submit.prevent="submitPlaces">
+        <h3 id="first-run-description">{{ questions[selected.id] }}</h3>
+        <p v-if="selected.id === 'flights'">Vamos da origem ao destino no mapa. Você verá todos os voos da região.</p>
+        <label v-if="selected.id === 'flights'">Cidade de origem
+          <input v-model.trim="origin" name="origin" placeholder="Ex. São Paulo" required maxlength="100" :readonly="launcher?.busy === 'true'" />
+        </label>
+        <label>{{ selected.id === 'flights' ? 'Cidade de destino' : 'Cidade ou lugar' }}
+          <input v-model.trim="city" name="city" placeholder="Ex. Recife" required maxlength="100" :readonly="launcher?.busy === 'true'" />
+        </label>
+        <button type="button" :disabled="launcher?.busy === 'true'" @click="selectCard(null)">← Voltar aos cartões</button>
+      </form>
+      <div v-else class="first-run-tips">
         <button
           v-for="item in AVIX_SHORTCUTS"
           :key="item.id"
@@ -88,7 +120,7 @@ function onSuppress(event) {
           :data-first-run-choice="item.id"
           :aria-disabled="String(launcher?.busy === 'true')"
           @keydown.enter="onPrimaryKeydown"
-          @click="onPrimary($event, item.id)"
+          @click="selectCard(item)"
         >
           <UiIcon :name="item.icon" :size="25" />
           <strong>{{ item.title }}</strong>
@@ -97,7 +129,7 @@ function onSuppress(event) {
       </div>
     </div>
     <div class="ui-dialog-footer first-run-footer">
-      <UiCheckbox class="first-run-suppress" :input-attrs="suppressBoxAttrs" @change="onSuppress">
+      <UiCheckbox :model-value="launcher?.suppressed" class="first-run-suppress" :input-attrs="suppressBoxAttrs" @change="onSuppress">
         <span>Não mostrar novamente</span>
       </UiCheckbox>
       <!-- The status line: empty until a mission or storage refusal reports a
@@ -108,6 +140,8 @@ function onSuppress(event) {
         class="first-run-enter"
         variant="primary"
         size="regular"
+        :type="selected ? 'submit' : 'button'"
+        :form="selected ? 'avix-places' : undefined"
         data-first-run-choice="explore"
         data-first-run-primary
         aria-describedby="first-run-title first-run-description"
@@ -115,7 +149,7 @@ function onSuppress(event) {
         @keydown.enter="onPrimaryKeydown"
         @click="onPrimary"
       >
-        Entrar com a Avix <UiIcon name="arrow_forward" :size="null" />
+        {{ selected ? 'Ver no mapa' : 'Entrar com a Avix' }} <UiIcon name="arrow_forward" :size="null" />
       </UiButton>
     </div>
   </aside>

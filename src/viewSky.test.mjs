@@ -163,3 +163,16 @@ test('milkyWayScale scales renderer writes while keeping the chosen slider value
     Math.abs(renderer.globe.sky.get().milkyWay - boot.milkyWay * 0.5) < 1e-9,
   );
 });
+
+test('Demo previews daylight without replacing the saved sky', (t) => {
+  const s = setup();
+  t.after(() => s.done());
+  s.act('setSkySwitch', 'lighting', false);
+  s.act('previewDemoSky', true);
+  assert.equal(s.published.at(-1).switches.lighting, true);
+  assert.equal(JSON.parse(s.saved.get('godsEyeView.viewSky')).lighting, false);
+  s.act('setSkySwitch', 'sun', false);
+  s.act('previewDemoSky', false);
+  assert.equal(s.published.at(-1).switches.lighting, false);
+  assert.equal(s.published.at(-1).switches.sun, false);
+});

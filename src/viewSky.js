@@ -95,7 +95,22 @@ export function createViewSky(
     publish();
   }
 
+  // The demo previews the sky without writing over the full dashboard.
+  let beforeDemo = null;
+  const demoSky = { sun: true, moon: true, lighting: true };
   const token = store.connect({
+    previewDemoSky(active) {
+      if (active && !beforeDemo) {
+        const current = sky.get();
+        const keys = ['sun', 'moon', 'lighting'];
+        beforeDemo = Object.fromEntries(keys.map((key) => [key, current[key]]));
+        sky.set({ ...demoSky });
+      } else if (!active && beforeDemo) {
+        sky.set(beforeDemo);
+        beforeDemo = null;
+      }
+      publish();
+    },
     resetSky() {
       for (const key of Object.keys(choice)) delete choice[key];
       save();
@@ -104,6 +119,10 @@ export function createViewSky(
     },
     setSkySwitch(key, on) {
       if (!SKY_SWITCHES.includes(key)) return;
+      if (beforeDemo && Object.hasOwn(beforeDemo, key)) {
+        demoSky[key] = Boolean(on);
+        beforeDemo[key] = Boolean(on);
+      }
       apply({ [key]: Boolean(on) });
     },
     setSkyMilkyWay(pct) {

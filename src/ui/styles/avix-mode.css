@@ -1,0 +1,173 @@
+/* Isolate the standalone Demo. The full dashboard remains mounted, with
+   its current camera, selection, source settings and panel positions. */
+body:is(.recording-mode, .cockpit-mode, .ui-clean-view, .scene-playback-mode) .avix-mode,
+body.mobile-shell[data-mobile-sheet] .avix-mode {
+  display: none;
+}
+
+.avix-mode .avix-switch,
+.avix-mode .avix-tools {
+  position: fixed;
+  z-index: 150;
+  border: 1px solid var(--glass-border-hover);
+  backdrop-filter: var(--glass-backdrop);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-elevation);
+  color: var(--text-primary);
+  font: 600 14px var(--font-sans);
+}
+
+.avix-mode .avix-switch {
+  display: inline-flex;
+  top: 28px;
+  left: min(calc(22vw + 52px), 268px);
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 0 16px;
+  height: 42px;
+  cursor: pointer;
+}
+
+.avix-demo .avix-mode .avix-switch {
+  right: 30px;
+  left: auto;
+  background: var(--accent);
+  color: var(--color-accent-ink);
+}
+
+.avix-mode .avix-switch:hover { filter: brightness(1.15); }
+
+.avix-tools {
+  left: 30px;
+  top: 110px;
+  width: 206px;
+  padding: 10px;
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  border-radius: var(--panel-radius);
+}
+
+.avix-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.avix-tools button:hover { background: var(--glass-well-hover); }
+.avix-tools [aria-pressed='true'] { color: var(--text-primary); }
+.avix-tools [aria-pressed='true'] .ui-icon { color: var(--accent); }
+.avix-light {
+  margin-left: auto;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--glass-border-hover);
+}
+[aria-pressed='true'] .avix-light { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.avix-sky {
+  display: flex;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-divider);
+}
+.avix-sky button {
+  flex-direction: column;
+  justify-content: center;
+  font-size: 11px;
+  gap: 5px;
+  padding: 5px;
+  white-space: nowrap;
+}
+.avix-tools .avix-news { color: var(--color-accent-pale); font-size: 13px; justify-content: center; }
+
+.avix-demo body:not(.cockpit-mode, .scene-playback-mode, .recording-mode, .ui-clean-view) {
+  :is(#intel-hud, #top-center-actions, #left-panel-stack, #pp-toggles, #style-indicator,
+      #hStories, #hPop, #key-setup-chip, #command-dock, #clear-selected-layers,
+      #global-loading-status, #traffic-sync-chip, #cctv-sync-chip) {
+    display: none !important;
+  }
+
+  #gev-omnibar {
+    bottom: calc(var(--credit-line-height, 28px) + 22px);
+    width: min(440px, 45vw);
+  }
+  #gev-omnibar .omnibar-field {
+    background: var(--glass-bg-strong);
+    height: 48px;
+    padding-inline: 16px;
+    border-radius: var(--panel-radius);
+    backdrop-filter: var(--glass-backdrop);
+    box-shadow: var(--glass-elevation);
+  }
+  #gev-omnibar .omnibar-mic { display: none; }
+  #right-context-rail :is(
+    .view-context__camera, .view-context__radius,
+    .view-context__pointer, .view-context__eyebrow, .view-context__hint,
+    .view-context__pin, .view-context__tiles--rows, .view-context__label,
+    .view-context__tiles--facts, .context-dock-btn) {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .avix-mode .avix-switch { top: 30px; left: 245px; height: 34px; padding: 0 8px; }
+  .avix-demo .avix-mode .avix-switch { top: 22px; right: 20px; height: 42px; }
+  .avix-tools { left: 16px; width: 182px; }
+}
+
+@media (max-width: 720px) {
+  .avix-mode .avix-switch { top: calc(var(--mobile-top-inset) + 68px); left: 16px; }
+  .avix-demo .avix-mode .avix-switch {
+    top: calc(var(--mobile-top-inset) + 16px);
+    right: 12px;
+    padding: 0 12px;
+  }
+  .avix-demo body.mobile-shell {
+    #corner-actions,
+    #mobile-tab-bar .mobile-tab:not([data-mobile-sheet='context']) { display: none !important; }
+    #gev-omnibar {
+      width: calc(100vw - 24px);
+      bottom: calc(var(--mobile-tab-space) + var(--credit-line-height, 28px) + 14px);
+    }
+    .avix-tools {
+      top: calc(var(--mobile-top-inset) + 76px);
+      left: 12px;
+      width: calc(100vw - 24px);
+      padding: 5px;
+      max-height: 32dvh;
+    }
+    .avix-feeds { display: flex; }
+    .avix-feeds button { flex-direction: column; justify-content: center; font-size: 11px; padding: 4px 0; gap: 4px; }
+    .avix-light { display: none; }
+    .avix-sky { width: 55%; margin: 4px 0 0; padding: 0; border: none; }
+    .avix-tools .avix-news { position: absolute; right: 5px; bottom: 5px; width: 44%; font-size: 11px; padding: 0; gap: 2px; }
+  }
+  .avix-demo body.mobile-keyboard-open .avix-tools { display: none; }
+}
+
+.avix-context-hint { font: 14px/1.5 var(--font-sans); color: var(--text-secondary); }
+.avix-tools [aria-pressed='false'] { opacity: .7; }
+
+.avix-demo body:not(.mobile-shell, .cockpit-mode, .scene-playback-mode, .recording-mode, .ui-clean-view) {
+  #right-context-rail {
+    top: 96px !important;
+    max-height: calc(100dvh - 185px) !important;
+    width: 330px;
+    right: var(--right-rail-x);
+  }
+  #right-context-rail #global-context-panel:not(.collapsed) {
+    --right-panel-allocated-height: min(52dvh, 430px) !important;
+    max-height: calc(100dvh - 190px) !important;
+  }
+}

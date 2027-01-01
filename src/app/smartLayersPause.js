@@ -23,6 +23,7 @@ export function isCoreSmartLayersPaused({
   if (isSpotlightActive()) return true;
   if (openingPlaying?.()) return true;
   if (!doc) return false;
+  if (doc.documentElement?.classList?.contains('avix-demo')) return true;
   const loadingEl = doc.getElementById?.('loading-screen');
   if (loadingEl && !loadingEl.classList.contains('hidden')) return true;
   if (initialSharePending?.()) return true;

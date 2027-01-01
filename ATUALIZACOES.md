@@ -55,3 +55,11 @@ Registro de cada criação, atualização e mudança deste repositório, na sua 
 - Clima, trânsito e notícias perguntam o lugar antes de ativar a camada e mover a câmera. Voos pede origem e destino, visita as duas cidades e mostra os aviões da região, sem filtrar por rota. Com movimento reduzido, a câmera vai direto ao destino.
 - A busca usa o catálogo de cidades Natural Earth do projeto para nomes únicos e os provedores já configurados para outros lugares. O carregamento das camadas acontece em paralelo com a navegação.
 - Conferência no Chrome em desktop e celular, testes de tema, navegação, abertura, preferências e formulários. Nenhuma chave, serviço, licença ou crédito foi alterado.
+
+## 2027-01-01 — Demo e Avix Completa
+
+- A aplicação principal abre na Demo a cada visita. O botão “Avix Completa” mostra o painel completo. “Demo” volta à vista simples sem recarregar o globo ou mover a câmera. Visualizações incorporadas continuam com a interface original.
+- A Demo solicita voos ao vivo, radar de chuva, trânsito e notícias pelos serviços configurados. Os indicadores mostram quais camadas estão ligadas. A disponibilidade dos dados depende da fonte e do enquadramento. Aproxime a câmera de uma cidade para ver o trânsito. A aba Local pode trazer notícias nacionais.
+- A busca e o contexto continuam disponíveis. Sol, Lua e iluminação de dia e noite têm controles próprios. O céu da Demo começa com os três ligados, sem gravar esse padrão nas preferências do painel completo.
+- Ao retornar à Demo, o relógio volta ao vivo, a linha do tempo é desmontada e as novas ativações automáticas de outras camadas ficam pausadas. As escolhas manuais das quatro camadas são mantidas durante a sessão.
+- Testes no Chrome com telas de computador e celular, incluindo a navegação até Curitiba e a troca de modo. Testes automatizados cobrem o início da Demo, a troca de modo, o céu e o encerramento durante a inicialização.

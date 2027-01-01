@@ -23,7 +23,11 @@ import UiIcon from '../kit/UiIcon.vue';
 import GlobeActions from './panels/GlobeActions.vue';
 import { useGlobeActionsStore } from '../stores/globeActions.js';
 import RenderFailure from './panels/RenderFailure.vue';
+import AvixMode from './panels/AvixMode.vue';
+import { useAvixMode } from '../stores/avixMode.js';
 import WorldTimeline from './panels/WorldTimeline.vue';
+
+const avix = useAvixMode();
 
 defineProps({
   // false: the page draws its own world-time controls over the world
@@ -283,5 +287,6 @@ function onToastLeave(kind, event) {
   <MissionReplayOverlay />
   <ScreenAnnotations />
   <AwarenessDirection />
-  <WorldTimeline :controls="worldTimelineControls" />
+  <AvixMode v-if="avix.active" />
+  <WorldTimeline v-if="!avix.demo" :controls="worldTimelineControls" />
 </template>

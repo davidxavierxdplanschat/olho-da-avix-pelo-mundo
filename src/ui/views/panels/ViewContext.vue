@@ -7,6 +7,7 @@ let placeRequest = null;
 </script>
 
 <script setup>
+import { useAvixMode } from '../../stores/avixMode.js';
 import { useAgeTick } from '../../useAgeTick.js';
 import { collectShownAges, scheduleAgeTick } from '../../ageTick.js';
 import { createWorldAgeWatch } from '../../worldAgeWatch.js';
@@ -64,6 +65,7 @@ import { useSpaceMissionsStore } from '../../stores/spaceMissions.js';
 
 // The Inspector refreshes after the camera settles and while it is visible.
 // Data Layers owns layer switches.
+const avix = useAvixMode();
 const store = useEntityCardStore();
 const smart = useSmartLayersStore();
 // A layer whose filters live in its card (FIRMS) shows them under its list.
@@ -335,7 +337,9 @@ const liveLayers = computed(() => layerRows.value.filter((layer) => {
 }));
 const layerById = computed(() => Object.fromEntries(liveLayers.value.map((layer) => [layer.id, layer])));
 // A feed in trouble keeps its line, Space Missions' index included.
-const problems = computed(() => layerRows.value.filter((layer) => layer.problem));
+const problems = computed(() => layerRows.value.filter((layer) =>
+  layer.problem && (!avix.demo || (avix.layers[layer.id] && !(globeView.value && layer.id === 'traffic'))),
+));
 const anyOn = computed(() => inspectorHasLayers(store.inspectorRows, missions.enabled));
 // Layers with a point reading show its value at the centre of the view.
 // Air Quality also has station records that belong in Nearby.
@@ -1248,9 +1252,10 @@ function openSuggested() {
       <HeaderClock />
     </template>
     <UiButton v-if="replayWithoutTimeline" class="view-context__return-live" data-return-live variant="action" @click="worldTime.goLive()">{{ t('Back to live') }}</UiButton>
+    <p v-if="avix.demo && globeView" class="avix-context-hint">Busque uma cidade para ver o clima, o trânsito e as notícias da região.</p>
     <!-- Worldwide counts lead every no-selection view, above the Radio and
          Missions rosters; layer cards follow. -->
-    <template v-if="countTiles.length">
+    <template v-if="!avix.demo && countTiles.length">
       <div class="view-context__counts-head">
         <h4 id="view-context-counts-title" class="view-context__label">{{ countsTitle }}</h4>
         <UiButton class="layer-card__toggle view-context__counts-toggle" data-counts-toggle :aria-expanded="String(!countsFolded)" aria-controls="view-context-counts" :label="countsFolded ? t('Expand {name}', { name: countsTitle }) : t('Collapse {name}', { name: countsTitle })" @click="toggleCounts">
@@ -1306,7 +1311,7 @@ function openSuggested() {
       <h4 v-if="layerCards.length || readingTiles.length || overlayTiles.some((tile) => !isFolded(tile)) || listsOn" class="view-context__label">{{ t('Layers') }}</h4>
       <!-- Search status stays visible when search narrows the cards. The
            cards' box is the focus target when a row goes. -->
-      <div class="view-context__blocks view-context__cards" tabindex="-1">
+      <div v-if="!avix.demo" class="view-context__blocks view-context__cards" tabindex="-1">
         <p v-if="searchStatus" class="view-context__empty" role="status">{{ searchStatus }}</p>
         <template v-for="card in layerSequence" :key="card.id">
         <!-- Radio, Space Missions and Cameras each have their own list. -->
@@ -1446,7 +1451,7 @@ function openSuggested() {
       <span class="view-context__pointer-go">{{ t('Open') }}<UiIcon name="chevron_right" directional :size="12" /></span>
     </UiButton>
 
-    <SuggestedLayers v-if="hasDataLayers" :layers="suggestions" @open="openSuggested" />
+    <SuggestedLayers v-if="!avix.demo && hasDataLayers" :layers="suggestions" @open="openSuggested" />
     <UiButton v-if="hasDataLayers && !dataLayersOpen && (contextNeedle || (!anyOn && !suggestions.length))" class="view-context__pointer" @click="openDataLayers">
       <UiIcon name="layers" :size="null" />
       <span class="view-context__pointer-text">{{ anyOn ? t('Open Data Layers') : globeView ? t('Turn on layers to see the world now') : t('Turn on layers to see what is around') }}</span>

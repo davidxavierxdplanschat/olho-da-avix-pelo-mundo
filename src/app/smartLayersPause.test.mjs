@@ -192,3 +192,14 @@ test('active Spotlight pauses Smart Layers and clearing Spotlight resumes evalua
   assert.equal(isCoreSmartLayersPaused({ doc: document }), false);
   assert.ok(changes >= 1);
 });
+
+test('Demo pauses automatic layer discovery until Full is reopened', () => {
+  const doc = { documentElement: document.documentElement };
+  doc.documentElement.classList.add('avix-demo');
+  try {
+    assert.equal(isCoreSmartLayersPaused({ doc }), true);
+  } finally {
+    doc.documentElement.classList.remove('avix-demo');
+  }
+  assert.equal(isCoreSmartLayersPaused({ doc }), false);
+});

@@ -1,4 +1,5 @@
 <script setup>
+import { useAvixMode } from '../../stores/avixMode.js';
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { getLocale, t, tn, translateKnown } from '../../../i18n/index.js';
@@ -50,6 +51,7 @@ import { vRootClass } from '../../rail/rootClass.js';
 // go to GEV's typed chat. The mic starts voice, as the dock's button does.
 const { controls, runner } = storeToRefs(useOmnibarStore());
 // Analysis workflows a line may ask for at a place (omnibarWorkflows.js).
+const avix = useAvixMode();
 const runsStore = useRunsStore();
 const { workflows } = storeToRefs(runsStore);
 const entityTitle = (item) => sayWords(item.titleWords, item.title);
@@ -1655,8 +1657,8 @@ watch(
         :aria-busy="String(busy)"
         :aria-invalid="showFeedback ? 'true' : undefined"
         :aria-describedby="showFeedback ? 'omnibar-error' : undefined"
-        :aria-label="t('Search places, layers and things on the map, or ask GEV')"
-        :placeholder="t('Search places, layers, flights… or ask GEV  ·  > for commands')"
+        :aria-label="avix.demo ? 'Buscar cidade ou voo' : t('Search places, layers and things on the map, or ask GEV')"
+        :placeholder="avix.demo ? 'Buscar cidade ou voo' : t('Search places, layers, flights… or ask GEV  ·  > for commands')"
         :value="query"
         @input="onInput"
         @compositionend="onInput"

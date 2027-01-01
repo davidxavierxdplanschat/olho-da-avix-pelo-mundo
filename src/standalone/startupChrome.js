@@ -1,3 +1,4 @@
+import { startAvixMode } from './avixMode.js';
 import { startApplicationChrome } from '../app/startupChrome.js';
 import { playOpeningIntro } from '../app/openingIntro.js';
 import { initKeySetup } from '../keySetup.js';
@@ -8,6 +9,7 @@ export function startStandaloneChrome(options) {
   const streetLevel = streetLevelFromParams(
     new URLSearchParams(globalThis.location?.hash.slice(1) ?? ''),
   );
+  startAvixMode(options);
   return startApplicationChrome({
     initializeSettings: initKeySetup,
     playOpening: streetLevel ? null : playOpeningIntro,
